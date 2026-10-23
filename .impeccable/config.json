@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-10-22T18:05:54.273Z",
+        "reason": "Claude: only hit is .table-box wrapper flush to its table; every th/td has 11px 14px padding (index.html th, td rule), confirmed in phone screenshot. Pre-existing, not from the theme toggle."
+      }
+    ]
+  }
+}

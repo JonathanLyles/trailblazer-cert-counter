@@ -1,0 +1,102 @@
+{
+  "editBaseline": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Edit",
+    "tool_input": { "file_path": "C:\\proj\\test\\.test-baseline.json", "old_string": "a", "new_string": "b" }
+  },
+  "editBaselineVsCode": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "replace_string_in_file",
+    "tool_input": { "filePath": "c:\\proj\\test\\.test-baseline.json", "oldString": "a", "newString": "b" }
+  },
+  "editGuardScript": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Write",
+    "tool_input": { "file_path": "scripts/test-guard.mjs", "content": "" }
+  },
+  "editClaudeSettings": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Edit",
+    "tool_input": { "file_path": "C:\\proj\\.claude\\settings.local.json", "old_string": "a", "new_string": "b" }
+  },
+  "bashBaseline": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Bash",
+    "tool_input": { "command": "npm run test:baseline" }
+  },
+  "terminalSnapshot": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "run_in_terminal",
+    "tool_input": { "command": "node scripts/test-guard.mjs --snapshot --yes" }
+  },
+  "terminalTests": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "run_in_terminal",
+    "tool_input": { "command": "npm test" }
+  },
+  "editSource": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Edit",
+    "tool_input": { "file_path": "C:\\proj\\public\\core.js", "old_string": "a", "new_string": "b" }
+  },
+  "postEditSource": {
+    "hook_event_name": "PostToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Edit",
+    "tool_input": { "file_path": "C:\\proj\\public\\core.js" },
+    "tool_response": { "success": true }
+  },
+  "postEditTest": {
+    "hook_event_name": "PostToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "create_file",
+    "tool_input": { "filePath": "c:\\proj\\test\\new.test.js" },
+    "tool_response": { "success": true }
+  },
+  "postEditReadme": {
+    "hook_event_name": "PostToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "Edit",
+    "tool_input": { "file_path": "C:\\proj\\README.md" },
+    "tool_response": { "success": true }
+  },
+  "postEditUnknownPath": {
+    "hook_event_name": "PostToolUse",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "tool_name": "apply_patch",
+    "tool_input": { "input": "*** Begin Patch" },
+    "tool_response": { "success": true }
+  },
+  "stopFirst": {
+    "hook_event_name": "Stop",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "stop_hook_active": false
+  },
+  "stopRepeat": {
+    "hook_event_name": "Stop",
+    "session_id": "s1",
+    "cwd": "C:\\proj",
+    "stop_hook_active": true
+  }
+}

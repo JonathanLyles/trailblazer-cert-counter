@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "PowerShell($c = Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if \\($c\\) { Stop-Process -Id $c.OwningProcess -Force })",
+      "PowerShell(Start-Sleep 2; $env:BASE_URL = 'http://localhost:8787'; npm run test:live 2>&1 | Select-String -Pattern '^# \\(tests|pass|fail|skipped\\)|^not ok|^ok' | ForEach-Object { $_.Line }; Remove-Item Env:BASE_URL; \\(Invoke-WebRequest 'http://localhost:8787/../src/index.js' -UseBasicParsing -SkipHttpErrorCheck -ErrorAction SilentlyContinue\\).StatusCode)",
+      "Bash(BASE_URL=http://localhost:8787 node --use-system-ca --test --test-reporter=spec test/live.test.js)",
+      "Bash(node --test test/worker.test.js test/page.test.js)",
+      "Bash(BASE_URL=https://trailblazer-cert-counter.trailblazer-cert-counter.workers.dev node --use-system-ca --test --test-reporter=spec test/live.test.js)",
+      "Bash(node --test --test-reporter=spec test/totals.test.js)",
+      "Bash(node --test --test-reporter=spec test/worker.test.js test/page.test.js test/totals.test.js)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write|MultiEdit|Bash", "hooks": [{ "type": "command", "command": "node scripts/test-guard.mjs --pre-edit", "timeout": 60 }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node scripts/test-guard.mjs --post-edit", "timeout": 60 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node scripts/test-guard.mjs --stop", "timeout": 60 }] }
+    ]
+  }
+}

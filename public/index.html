@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trailblazer Cert Counter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6b47'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+  // Apply a saved light/dark choice before the first paint; with none saved the CSS follows the device
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  // Same for hidden columns, so they never flash in; hiddenColumns() in core.js applies the same rule
+  try {
+    const h = JSON.parse(localStorage.getItem("hiddenColumns"));
+    const known = ["leader", "bu", "email", "employer", "role", "relationship", "total", "active", "agentblazer", "details"];
+    if (Array.isArray(h)) document.documentElement.dataset.hideCols = known.filter((k) => h.includes(k)).join(" ");
+  } catch {}
+</script>
+<style>
+/* Layout: one working column; two ways in (single handle, file of handles), one results table out. */
+:root {
+  --bg: #f5f7f4;
+  --surface: #ffffff;
+  --sunken: #eaefe9;
+  --fg: #18221c;
+  --muted: #5b6a60;
+  --line: #d3dcd4;
+  --accent: #1f6b47;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcefe3;
+  --ok: #1f7a4a;
+  --ok-soft: #dff2e6;
+  --warn: #9a5b00;
+  --warn-soft: #fbedd4;
+  --bad: #b3261e;
+  --bad-soft: #fbe3e1;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612; --surface: #16201a; --sunken: #1c2821; --fg: #e3ece5; --muted: #98a99d;
+    --line: #2b3a31; --accent: #5cc58f; --accent-fg: #0c1510; --accent-soft: #1d3a2a;
+    --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #f2867e; --bad-soft: #3d1c1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1612; --surface: #16201a; --sunken: #1c2821; --fg: #e3ece5; --muted: #98a99d;
+  --line: #2b3a31; --accent: #5cc58f; --accent-fg: #0c1510; --accent-soft: #1d3a2a;
+  --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #f2867e; --bad-soft: #3d1c1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+/* The page is as wide as the results table needs (its min-content width) so no column is cut off:
+   never narrower than 1120px, never wider than the screen. Only the table box counts towards that width;
+   every other block is contained and stretches to it, so they all line up with the table.
+   Block layout with margins, not grid gaps: a grid ignores the table's width when sizing to its content. */
+.wrap { width: min-content; min-width: min(1120px, 100%); max-width: 100%; margin: 0 auto; }
+.wrap > * + * { margin-top: 24px; }
+.wrap > header, .wrap > .inputs, .wrap > footer, .results > :not(.table-box) { contain: inline-size; }
+header h1 {
+  font: 700 clamp(28px, 5vw, 40px)/1.1 var(--font-display);
+  letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance;
+}
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.title-row h1 { min-width: 0; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 8px 12px; }
+.theme-toggle svg { width: 16px; height: 16px; }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 680px) { .inputs { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0;
+}
+.card h2 { font: 600 18px/1.3 var(--font-display); margin: 0; }
+.card p.hint { margin: 0; color: var(--muted); font-size: 14px; }
+label { font-weight: 500; font-size: 14px; }
+form.single { display: flex; gap: 8px; flex-wrap: wrap; }
+form.single input { flex: 1 1 180px; min-width: 0; }
+input[type="text"], input[type="search"] {
+  font: 14px/1.4 var(--font-mono); color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+}
+::placeholder { color: var(--muted); opacity: 1; }
+input:focus-visible, button:focus-visible, a:focus-visible, .drop:focus-within, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+button {
+  font: 500 14px/1 var(--font-body); border-radius: 8px; padding: 10px 16px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+button:hover { background: var(--sunken); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.primary:hover { filter: brightness(1.08); background: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.drop {
+  background: var(--sunken); border-radius: 8px; padding: 18px 14px; text-align: center;
+  color: var(--muted); font-size: 14px; cursor: pointer; position: relative;
+}
+.drop b { color: var(--fg); }
+.drop.over { background: var(--accent-soft); color: var(--fg); outline: 1.5px dashed var(--accent); outline-offset: -1.5px; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+.status.error { color: var(--bad); }
+.progress { display: grid; gap: 6px; }
+.bar { height: 6px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.results { min-width: 0; }
+.results > * + * { margin-top: 14px; }
+.results-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; position: relative; }
+.results-head h2 { font: 700 24px/1.2 var(--font-display); margin: 0; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 14px; }
+.summary b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 14px; }
+td.blank { color: var(--muted); }
+td.agentblazer { white-space: nowrap; }
+/* Hidden columns stay in the page (the CSV keeps them); they just aren't drawn */
+:root[data-hide-cols~="employer"] [data-col="employer"], :root[data-hide-cols~="role"] [data-col="role"],
+:root[data-hide-cols~="relationship"] [data-col="relationship"], :root[data-hide-cols~="total"] [data-col="total"],
+:root[data-hide-cols~="active"] [data-col="active"], :root[data-hide-cols~="agentblazer"] [data-col="agentblazer"],
+:root[data-hide-cols~="details"] [data-col="details"],
+:root[data-hide-cols~="leader"] [data-col="leader"], :root[data-hide-cols~="bu"] [data-col="bu"], :root[data-hide-cols~="email"] [data-col="email"] { display: none; }
+/* Leader, BU and Email only show when the loaded list has them */
+:root[data-empty-cols~="leader"] [data-col="leader"], :root[data-empty-cols~="bu"] [data-col="bu"],
+:root[data-empty-cols~="email"] [data-col="email"] { display: none; }
+.colpick .certpanel { width: min(260px, calc(100vw - 32px)); }
+.colpick .certlist { max-height: none; }
+.certlist input:disabled { opacity: .6; }
+.certlist label:has(input:disabled) { cursor: default; }
+.certlist label:has(input:disabled):hover { background: none; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--sunken); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Sortable headers: the whole label is a button; the arrow shows the active sort */
+th button {
+  all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center;
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; border-radius: 4px;
+}
+th button:hover { color: var(--fg); }
+th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th button::after { content: "↕"; opacity: .35; font-size: 11px; }
+th[aria-sort="ascending"] button, th[aria-sort="descending"] button { color: var(--fg); }
+th[aria-sort="ascending"] button::after { content: "▲"; opacity: 1; font-size: 9px; }
+th[aria-sort="descending"] button::after { content: "▼"; opacity: 1; font-size: 9px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.filters .grow { flex: 1 1 220px; min-width: 0; font-family: var(--font-body); }
+.filters > label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 500; }
+/* Cert picker: a <details> popover with a searchable checklist */
+.certpick { position: relative; }
+.certpick > summary {
+  list-style: none; display: inline-flex; gap: 8px; align-items: center; cursor: pointer;
+  font: 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+}
+.certpick > summary::-webkit-details-marker { display: none; }
+.certpick > summary .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.certpick > summary svg { width: 12px; height: 12px; color: var(--muted); transition: transform .15s ease-out; }
+.certpick[open] > summary svg { transform: rotate(180deg); }
+.certpick.on > summary { border-color: var(--accent); background: var(--accent-soft); }
+.certpanel {
+  position: absolute; z-index: 10; top: calc(100% + 6px); right: 0; width: min(400px, calc(100vw - 32px));
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 28px -8px rgb(16 34 24 / .22); padding: 12px; display: grid; gap: 10px;
+}
+.certpanel input[type="search"] { width: 100%; font-family: var(--font-body); }
+.mode { display: grid; grid-template-columns: 1fr 1fr; background: var(--sunken); border-radius: 8px; padding: 3px; font-size: 13px; }
+.mode label { display: block; position: relative; cursor: pointer; }
+.mode input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.mode span { display: block; text-align: center; padding: 6px 10px; border-radius: 6px; color: var(--muted); font-weight: 500; }
+.mode input:checked + span { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(16 34 24 / .12); }
+.mode input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.certlist { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; display: grid; }
+.certlist label {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
+  padding: 7px 6px; border-radius: 6px; cursor: pointer; font-weight: 400; font-size: 13.5px; line-height: 1.35;
+}
+.certlist label:hover { background: var(--sunken); }
+.certlist input { accent-color: var(--accent); margin: 2px 0 0; }
+.certlist .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.certlist .none { padding: 10px 6px; color: var(--muted); font-size: 13px; }
+.certactive { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 400; cursor: pointer; }
+.certactive input { accent-color: var(--accent); margin: 0; }
+#certPickLabel { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.certfoot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.chip {
+  display: inline-flex; gap: 6px; align-items: center; padding: 5px 8px 5px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--fg); border: 1px solid transparent; font: 500 12.5px/1.2 var(--font-body);
+}
+.chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+.chip svg { width: 10px; height: 10px; color: var(--muted); }
+table.recent { min-width: 0; }  /* five columns: it can fit a phone screen without the main table's minimum */
+.recent td[data-col="earned"] { white-space: nowrap; color: var(--muted); }
+.recent td[data-col="cert"] { font-weight: 500; }
+.pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.pager span { font-variant-numeric: tabular-nums; }
+.legend { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); }
+.legend b { color: var(--fg); font-weight: 600; margin-right: 4px; }
+th abbr { text-decoration: none; cursor: inherit; }
+.filters select {
+  font: 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 200px;
+}
+.filters select.on { border-color: var(--accent); background: var(--accent-soft); }
+.filters select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 680px) {
+  .filters > label { flex: 1 1 100%; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); }
+  .certpick { flex: 1 1 100%; }
+  .certpick > summary { width: 100%; }
+  .certpanel { left: 0; width: auto; }
+  .filters select { max-width: none; }
+  /* The Columns picker sits with the CSV buttons, so it keeps its own size */
+  .colpick { flex: 0 0 auto; }
+  .colpick > summary { width: auto; }
+  /* The picker can wrap anywhere in the button row, so its panel opens across the whole row instead */
+  .colpick { position: static; }
+  .colpick .certpanel { left: 0; right: 0; width: auto; }
+}
+button.link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; }
+button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+tbody tr:last-child td { border-bottom: none; }
+td.num b { font: 600 18px/1 var(--font-display); }
+.who { display: grid; gap: 2px; }
+.who .name { font-weight: 600; }
+.who .handle { font: 12.5px/1.3 var(--font-mono); color: var(--muted); }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+details ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.date { color: var(--muted); font: 12px var(--font-mono); margin-left: 6px; white-space: nowrap; }
+.pill { font: 600 11px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+/* inline-block lets a long line wrap between the title, pill and dates instead of overflowing */
+details li .date, details li .pill { display: inline-block; }
+td.details { min-width: 300px; }
+.pill.active { background: var(--ok-soft); color: var(--ok); }
+.pill.other { background: var(--warn-soft); color: var(--warn); }
+.pill.expired { background: var(--bad-soft); color: var(--bad); }
+.err-text { color: var(--bad); font-size: 13px; }
+.due { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.due-soon, .date.due-soon { color: var(--bad); font-weight: 700; }
+.pending { color: var(--muted); font-size: 13px; }
+.empty { padding: 28px 14px; text-align: center; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>Trailblazer Cert Counter</h1>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">
+        <svg id="themeMoon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg id="themeSun" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </div>
+    <p>Count the Salesforce certifications on public Trailblazer profiles. Look up one handle, or upload a file of handles to check them all.</p>
+  </header>
+
+  <div class="inputs">
+    <section class="card" aria-labelledby="oneTitle">
+      <h2 id="oneTitle">Look up one Trailblazer</h2>
+      <form class="single" id="singleForm">
+        <input type="text" id="handleInput" aria-label="Trailhead handle or profile link" placeholder="handle or profile link" autocomplete="off" spellcheck="false">
+        <button class="primary" type="submit" id="submitBtn">Submit</button>
+      </form>
+      <p class="hint">The handle is the last part of the profile link: salesforce.com/trailblazer/<b>handle</b></p>
+    </section>
+
+    <section class="card" aria-labelledby="listTitle">
+      <h2 id="listTitle">Check a list</h2>
+      <div class="drop" id="drop">
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Upload an Excel or CSV file of Trailhead handles">
+        <span id="dropText">Drop an Excel (.xlsx) or CSV file here, or <b>click to choose</b>. A column named <b>handle</b> or <b>profileId</b> is used if there is one; otherwise the first column. LDR (or Leader), BU and email columns are added to the results.</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="results" aria-labelledby="rTitle">
+    <div class="results-head">
+      <h2 id="rTitle">Results</h2>
+      <div class="row">
+        <button id="stopBtn" hidden>Stop</button>
+        <button type="button" id="viewToggle" aria-pressed="false" disabled>Recent certs</button>
+        <details class="certpick colpick" id="colPick">
+          <summary><span class="k">Columns</span> <span id="colPickLabel">All</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="certpanel">
+            <ul class="certlist" id="colList" aria-label="Columns to show"></ul>
+            <div class="certfoot"><span>CSV always has every column</span><button type="button" class="link" id="colShowAll">Show all columns</button></div>
+          </div>
+        </details>
+        <button id="copyCsv" disabled>Copy CSV</button>
+        <button id="downloadCsv" disabled>Download CSV</button>
+      </div>
+    </div>
+    <div class="progress" id="progress" hidden>
+      <div class="bar"><span id="barFill"></span></div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="summary" id="summary"></div>
+    <div class="filters" id="filters" hidden>
+      <input type="search" id="filterText" class="grow" placeholder="Search name, handle, employer, role…" aria-label="Filter results" autocomplete="off" spellcheck="false">
+      <label>Employer <select id="filterEmployer"></select></label>
+      <label>Role <select id="filterRole"></select></label>
+      <label>Relationship <select id="filterRelationship"></select></label>
+      <label id="filterLeaderLabel" hidden>LDR <select id="filterLeader"></select></label>
+      <label id="filterBULabel" hidden>BU <select id="filterBU"></select></label>
+      <details class="certpick" id="certPick">
+        <summary><span class="k">Certifications</span> <span id="certPickLabel">Any</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="certpanel">
+          <input type="search" id="certSearch" placeholder="Find a certification…" aria-label="Find a certification" autocomplete="off" spellcheck="false">
+          <div class="mode" role="radiogroup" aria-label="Show people who hold">
+            <label><input type="radio" name="certMode" value="any" checked><span>Any selected</span></label>
+            <label><input type="radio" name="certMode" value="all"><span>All selected</span></label>
+          </div>
+          <label class="certactive"><input type="checkbox" id="certActiveOnly"> Active certifications only</label>
+          <ul class="certlist" id="certList" aria-label="Certifications"></ul>
+          <div class="certfoot"><span id="certCount"></span><button type="button" class="link" id="certClear">Clear selection</button></div>
+        </div>
+      </details>
+      <button type="button" id="clearFilters">Clear filters</button>
+    </div>
+    <div class="chips" id="certChips" hidden></div>
+    <p class="legend" id="legend" hidden></p>
+    <div class="table-box" id="mainBox">
+      <table>
+        <thead><tr>
+          <th data-col="name" data-sort="name" aria-sort="none"><button type="button">Trailblazer</button></th>
+          <th data-col="leader" data-sort="leader" aria-sort="none"><button type="button"><abbr title="Leader">LDR</abbr></button></th>
+          <th data-col="bu" data-sort="bu" aria-sort="none"><button type="button">BU</button></th>
+          <th data-col="email" data-sort="email" aria-sort="none"><button type="button">Email</button></th>
+          <th data-col="employer" data-sort="employer" aria-sort="none"><button type="button">Employer</button></th>
+          <th data-col="role" data-sort="role" aria-sort="none"><button type="button">Role</button></th>
+          <th data-col="relationship" data-sort="relationship" aria-sort="none"><button type="button">Relationship to Salesforce</button></th>
+          <th data-col="total" data-sort="total" aria-sort="descending" class="num"><button type="button"><abbr title="Certifications">Certs</abbr></button></th>
+          <th data-col="active" data-sort="active" aria-sort="none" class="num"><button type="button">Active</button></th>
+          <th data-col="agentblazer" data-sort="agentblazer" aria-sort="none"><button type="button">Agentblazer</button></th>
+          <th data-col="details">Details</th>
+        </tr></thead>
+        <tbody id="tbody">
+          <tr><td colspan="11" class="empty">Results show up here. Submit a handle or upload a file to start.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Recent certs view: one row per certification earned, newest first, ten a page -->
+    <div class="table-box" id="recentBox" hidden>
+      <table class="recent">
+        <thead><tr>
+          <th data-col="name">Trailblazer</th>
+          <th data-col="leader"><abbr title="Leader">LDR</abbr></th>
+          <th data-col="bu">BU</th>
+          <th data-col="cert">Certification</th>
+          <th data-col="earned">Earned</th>
+        </tr></thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </div>
+    <nav class="pager" id="recentPagerNav" aria-label="Recent certifications pages" hidden>
+      <button type="button" id="recentNewer">‹ Newer</button>
+      <span id="recentPager"></span>
+      <button type="button" id="recentOlder">Older ›</button>
+    </nav>
+  </section>
+
+  <footer>Data comes from the unofficial API behind public Trailblazer profile pages. It can change without notice, and private profiles return no data. Not affiliated with Salesforce.</footer>
+</div>
+
+<script type="module">
+  import {
+    normalizeHandle, fetchProfile, certCounts, summarize, toCsv,
+    sortRows, filterRows, filterOptions, certOptions, certTitleMatches, DEFAULT_SORT, FILTER_FIELDS, NOT_SET,
+    certStatus, isExpired, daysUntil, formatDate, nextMaintenance, dueText, DUE_SOON_DAYS,
+    THEME_KEY, currentTheme, otherTheme, agentblazerText, COLUMNS, COLUMNS_KEY, hiddenColumns,
+    parseCsv, peopleFromTable, LEGEND, csvLegend, LIST_FIELDS, recentCerts, pageOf, earnedText, recentCsv, LIST_COLUMNS, LIST_FILTER_FIELDS, listFieldsPresent, displayName,
+  } from "./core.js";
+  import { readXlsx } from "./xlsx.js";
+  // Each row's cells, left to right, by column key (Trailblazer is "name" and can't be hidden)
+  const CELL_COLS = ["name", ...LIST_COLUMNS.map((c) => c.key), ...COLUMNS.map((c) => c.key)];
+
+  const MAX_HANDLES = 500;
+  const CONCURRENCY = 4;
+  const $ = (id) => document.getElementById(id);
+  const SELECTS = { employer: "filterEmployer", role: "filterRole", relationship: "filterRelationship", leader: "filterLeader", bu: "filterBU" };
+
+  let rows = [];        // { handle, name?, certs?, error?, pending? } in input order
+  let runId = 0;        // bumps on every new run so a stopped run's late answers are ignored
+  let sort = { ...DEFAULT_SORT };
+  let filters = noFilters();
+  let optionsKey = "";  // the dropdown choices last drawn, so they're only rebuilt when they change
+  let view = "all";     // "all": one row per person; "recent": one row per certification earned, newest first
+  let recentPage = 1;
+
+  // people: [{ handle, name?, leader?, bu?, email? }]. Only the handle is looked up; the rest stays with the row
+  async function run(people, label) {
+    const id = ++runId;
+    const handles = people.map((p) => p.handle);
+    const fromList = people.map((p) => ({ fileName: p.name || null, leader: p.leader || null, bu: p.bu || null, email: p.email || null }));
+    rows = handles.map((h, i) => ({ handle: h, pending: true, ...fromList[i] }));
+    recentPage = 1;
+    resetFilters();
+    let done = 0;
+    const many = handles.length > 1;
+    $("progress").hidden = !many;
+    $("stopBtn").hidden = !many;
+    setBusy(true);
+    setStatus(many ? "Checking " + handles.length + " profiles from " + label + "…" : "Looking up " + handles[0] + "…");
+    updateProgress(0, handles.length);
+    render();
+
+    let next = 0;
+    async function worker() {
+      while (next < handles.length && id === runId) {
+        const i = next++;
+        const result = await fetchProfile(handles[i]);
+        if (id !== runId) return;
+        rows[i] = { ...result, ...fromList[i] };
+        done++;
+        updateProgress(done, handles.length);
+        if (many) setStatus("Checked " + done + " of " + handles.length + "…");
+        render();
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, handles.length) }, worker));
+    } catch (e) {
+      // A bug while drawing the table must not leave the page stuck mid-run
+      if (id !== runId) return;
+      runId++;
+      rows = rows.filter((r) => !r.pending);
+      finish("Something went wrong after checking " + done + " of " + handles.length + " profiles. The results so far are below.");
+      setStatus($("status").textContent, true);
+      return;
+    }
+    if (id !== runId) return;
+    finish(many ? "Checked " + done + " of " + handles.length + " profiles from " + label + "." : "");
+  }
+
+  function finish(message) {
+    setBusy(false);
+    $("stopBtn").hidden = true;
+    $("progress").hidden = true;
+    setStatus(message);
+    render();
+  }
+
+  function setBusy(busy) {
+    $("submitBtn").disabled = busy;
+    $("fileInput").disabled = busy;
+    const any = rows.some((r) => !r.pending);
+    $("copyCsv").disabled = busy || !any;
+    $("downloadCsv").disabled = busy || !any;
+    $("viewToggle").disabled = busy || !any;
+  }
+
+  function setStatus(text, isError) {
+    const s = $("status"); s.textContent = text || ""; s.className = "status" + (isError ? " error" : "");
+  }
+
+  function updateProgress(done, total) {
+    $("barFill").style.width = (total ? Math.round((done / total) * 100) : 0) + "%";
+  }
+
+  function noFilters() { return { text: "", employer: "", role: "", relationship: "", leader: "", bu: "", certs: [], certMode: "any", activeOnly: false }; }
+  function filtersOn() { return Boolean(filters.text.trim() || [...FILTER_FIELDS, ...LIST_FILTER_FIELDS].some((f) => filters[f]) || filters.certs.length); }
+  // What the table shows, and what the totals line and CSV export cover
+  function visibleRows() { return sortRows(filterRows(rows, filters), sort); }
+
+  function resetFilters() {
+    filters = noFilters();
+    optionsKey = "";
+    certKey = "";
+    $("filterText").value = "";
+    $("certSearch").value = "";
+    document.querySelector('input[name="certMode"][value="any"]').checked = true;
+    $("certActiveOnly").checked = false;
+    for (const id of Object.values(SELECTS)) $(id).value = "";
+  }
+
+  // Rebuilt only when the cert titles or counts change, so ticking a box keeps focus
+  let certKey = "";
+  function updateCertPicker() {
+    const opts = certOptions(rows, { activeOnly: filters.activeOnly });
+    for (const t of filters.certs) if (!opts.some((o) => o.value === t)) opts.push({ value: t, count: 0 });
+    const key = JSON.stringify(opts);
+    const list = $("certList");
+    if (key !== certKey) {
+      certKey = key;
+      // Rebuilding drops the focused box, so put focus back on the same cert afterwards
+      const focused = list.contains(document.activeElement) ? document.activeElement.value : null;
+      list.textContent = "";
+      for (const { value, count } of opts) {
+        const li = document.createElement("li"); const l = document.createElement("label");
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = value;
+        const t = document.createElement("span"); t.textContent = value;
+        const n = document.createElement("span"); n.className = "n"; n.textContent = count + (count === 1 ? " person" : " people");
+        l.append(cb, t, n); li.appendChild(l); list.appendChild(li);
+      }
+      const none = document.createElement("li"); none.className = "none"; none.id = "certNone"; none.hidden = true;
+      list.appendChild(none);
+      if (focused != null) [...list.querySelectorAll("input")].find((cb) => cb.value === focused)?.focus();
+    }
+    const q = $("certSearch").value;
+    let shown = 0;
+    for (const cb of list.querySelectorAll("input")) {
+      cb.checked = filters.certs.includes(cb.value);
+      const match = certTitleMatches(cb.value, q);
+      cb.closest("li").hidden = !match;
+      if (match) shown++;
+    }
+    const none = $("certNone");
+    none.hidden = shown > 0;
+    none.textContent = opts.length ? "No certifications match “" + $("certSearch").value.trim() + "”." : "No certifications found yet.";
+
+    const n = filters.certs.length;
+    $("certPickLabel").textContent = !n ? "Any" : n === 1 ? filters.certs[0] : n + " selected";
+    // The label is cut short with an ellipsis, so hovering shows the full choice
+    $("certPickLabel").title = n ? filters.certs.join("\n") : "";
+    $("certPick").classList.toggle("on", n > 0);
+    $("certCount").textContent = n ? n + " selected" : opts.length + " in this list";
+    $("certClear").hidden = !n;
+
+    const chips = $("certChips"); chips.textContent = ""; chips.hidden = n < 1;
+    if (n) chips.append(n > 1 ? (filters.certMode === "all" ? "Holds all of:" : "Holds any of:") : "Holds:");
+    filters.certs.forEach((t, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+      b.setAttribute("aria-label", "Remove " + t);
+      b.append(t);
+      b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>');
+      b.addEventListener("click", () => {
+        filters.certs = filters.certs.filter((x) => x !== t);
+        filtersChanged();
+        // The removed tag is gone, so focus the tag that took its place, or the picker if none are left
+        const left = $("certChips").querySelectorAll(".chip");
+        (left[Math.min(i, left.length - 1)] || $("certPick").querySelector("summary")).focus();
+      });
+      chips.appendChild(b);
+    });
+  }
+
+  function render() {
+    const tb = $("tbody"); tb.textContent = "";
+    const sum = $("summary"); sum.textContent = "";
+    $("filters").hidden = !rows.length;
+    updateListColumns();
+    updateSortHeaders();
+    if (!rows.length) {
+      tb.appendChild(messageRow("Results show up here. Submit a handle or upload a file to start."));
+      return;
+    }
+    updateFilterOptions();
+    updateCertPicker();
+    const visible = visibleRows();
+    const s = summarize(visible);
+    const parts = [[s.found + " of " + s.profiles, "profiles found"], [s.certs, "certifications"], [s.active, "active"]];
+    if (filtersOn()) parts.unshift([visible.length + " of " + rows.length, "shown"]);
+    parts.forEach(([v, l]) => {
+      const span = document.createElement("span"); const b = document.createElement("b"); b.textContent = v; span.append(b, " " + l); sum.appendChild(span);
+    });
+    const recent = view === "recent";
+    $("mainBox").hidden = recent; $("recentBox").hidden = !recent; $("colPick").hidden = recent;
+    $("recentPagerNav").hidden = true;  // renderRecent shows it when there is something to page through
+    if (recent) { renderRecent(visible); return; }
+    if (!visible.length) {
+      const clear = document.createElement("button"); clear.type = "button"; clear.className = "link"; clear.textContent = "Clear filters";
+      clear.addEventListener("click", clearFilters);
+      tb.appendChild(messageRow("No results match the filters. ", clear));
+      return;
+    }
+    for (const r of visible) tb.appendChild(rowEl(r));
+  }
+
+  // Recent view: every certification the shown people earned, newest first, one page of ten at a time
+  function renderRecent(people) {
+    const body = $("recentBody"); body.textContent = "";
+    const pg = pageOf(recentCerts(people), recentPage);
+    recentPage = pg.page;
+    if (!pg.total) {
+      const tr = document.createElement("tr"); const td = document.createElement("td");
+      td.colSpan = 5; td.className = "empty"; td.textContent = "No certifications with an earned date match the filters.";
+      tr.appendChild(td); body.appendChild(tr);
+    }
+    for (const e of pg.items) {
+      const tr = document.createElement("tr"); tr.dataset.handle = e.handle; tr.dataset.earned = e.dateCompleted;
+      const cell = (col, ...content) => { const td = document.createElement("td"); td.dataset.col = col; td.append(...content); tr.appendChild(td); return td; };
+      const w = document.createElement("div"); w.className = "who";
+      const n = document.createElement("span"); n.className = "name"; n.textContent = e.name;
+      const h = document.createElement("a"); h.className = "handle"; h.href = "https://www.salesforce.com/trailblazer/" + encodeURIComponent(e.handle);
+      h.target = "_blank"; h.rel = "noopener"; h.textContent = e.handle;
+      w.append(n, h); cell("name", w);
+      for (const f of ["leader", "bu"]) { const td = cell(f, e[f] || "–"); if (!e[f]) td.className = "blank"; }
+      cell("cert", e.title);
+      cell("earned", earnedText(e.dateCompleted));
+      body.appendChild(tr);
+    }
+    $("recentPagerNav").hidden = !pg.total;
+    $("recentPager").textContent = "Page " + pg.page + " of " + pg.pages + " · " + pg.from + "–" + pg.to + " of " + pg.total;
+    $("recentNewer").disabled = pg.page <= 1;
+    $("recentOlder").disabled = pg.page >= pg.pages;
+  }
+
+  function messageRow(...content) {
+    const tr = document.createElement("tr"); const td = document.createElement("td");
+    td.colSpan = 11; td.className = "empty"; td.append(...content);
+    tr.appendChild(td); return tr;
+  }
+
+  function updateSortHeaders() {
+    for (const th of document.querySelectorAll("th[data-sort]")) {
+      const on = th.dataset.sort === sort.key;
+      th.setAttribute("aria-sort", on ? (sort.dir === "asc" ? "ascending" : "descending") : "none");
+    }
+  }
+
+  // LDR, BU and Email (and their picker boxes and legend entries) show on the empty page, and after that
+  // only when the loaded list has them; the LDR and BU dropdowns only ever show for a list that has them
+  let listPresent = [...LIST_FIELDS];
+  function updateListColumns() {
+    listPresent = rows.length ? listFieldsPresent(rows) : [...LIST_FIELDS];
+    document.documentElement.dataset.emptyCols = LIST_FIELDS.filter((f) => !listPresent.includes(f)).join(" ");
+    $("filterLeaderLabel").hidden = !listPresent.includes("leader");
+    $("filterBULabel").hidden = !listPresent.includes("bu");
+    showColumnChoices();
+  }
+
+  // Rebuilding a <select> closes it if it's open, so only rebuild when the choices change
+  function updateFilterOptions() {
+    const opts = filterOptions(rows, [...FILTER_FIELDS, ...LIST_FILTER_FIELDS]);
+    const key = JSON.stringify(opts);
+    if (key === optionsKey) return;
+    optionsKey = key;
+    for (const [field, id] of Object.entries(SELECTS)) {
+      const sel = $(id); sel.textContent = "";
+      const add = (value, label) => { const o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o); };
+      add("", "Any");
+      for (const { value, count } of opts[field].values) add(value, value + " (" + count + ")");
+      if (opts[field].blank) add(NOT_SET, "(not set)");
+      // Keep the current choice listed even if no row has it now
+      const want = filters[field];
+      if (want && ![...sel.options].some((o) => o.value === want)) add(want, (want === NOT_SET ? "(not set)" : want) + " (0)");
+      sel.value = want;
+      sel.classList.toggle("on", Boolean(want));
+    }
+  }
+
+  function clearFilters() {
+    resetFilters();
+    filtersChanged();
+    $("filterText").focus();
+  }
+
+  function rowEl(r) {
+    const tr = document.createElement("tr");
+    const who = document.createElement("td"); const w = document.createElement("div"); w.className = "who";
+    const n = document.createElement("span"); n.className = "name"; n.textContent = displayName(r) || (r.pending ? "…" : "Unknown");
+    const h = document.createElement("a"); h.className = "handle"; h.href = "https://www.salesforce.com/trailblazer/" + encodeURIComponent(r.handle);
+    h.target = "_blank"; h.rel = "noopener"; h.textContent = r.handle;
+    w.append(n, h); who.appendChild(w);
+    // From the uploaded list, so known even while the lookup is still running
+    const fromList = LIST_FIELDS.map((f) => {
+      const c = document.createElement("td");
+      // Emails may wrap only after "@" (a <wbr>), so a long one doesn't widen the whole table
+      if (r[f] && f === "email") r[f].split(/(?<=@)/).forEach((part, i) => { if (i) c.appendChild(document.createElement("wbr")); c.append(part); });
+      else if (r[f]) c.textContent = r[f]; else { c.className = "blank"; c.textContent = "–"; }
+      return c;
+    });
+    const info = [r.employer, r.role, r.relationship].map((v) => {
+      const c = document.createElement("td");
+      if (v) c.textContent = v; else { c.className = "blank"; c.textContent = r.pending ? "…" : "–"; }
+      return c;
+    });
+    const t = document.createElement("td"); t.className = "num";
+    const a = document.createElement("td"); a.className = "num";
+    const d = document.createElement("td"); d.className = "details";
+    if (r.pending) {
+      t.textContent = "…"; a.textContent = "…";
+      const p = document.createElement("span"); p.className = "pending"; p.textContent = "Checking"; d.appendChild(p);
+    } else if (r.error) {
+      t.textContent = "–"; a.textContent = "–";
+      const e = document.createElement("span"); e.className = "err-text"; e.textContent = r.error; d.appendChild(e);
+    } else {
+      const k = certCounts(r);
+      const b = document.createElement("b"); b.textContent = k.total; t.appendChild(b);
+      a.textContent = k.active;
+      if (r.certs.length) {
+        const det = document.createElement("details"); const s = document.createElement("summary"); s.textContent = "Show certifications";
+        const ul = document.createElement("ul");
+        r.certs.forEach((c) => {
+          const li = document.createElement("li"); li.textContent = c.title;
+          const status = certStatus(c);
+          if (status) { const p = document.createElement("span"); p.className = "pill " + (isExpired(c) ? "expired" : status === "Active" ? "active" : "other"); p.textContent = status; li.appendChild(p); }
+          if (c.dateCompleted) { const dt = document.createElement("span"); dt.className = "date"; dt.textContent = "earned " + c.dateCompleted; li.appendChild(dt); }
+          if (c.status === "Maintenance Due" && !c.expired) {
+            const days = daysUntil(c.maintenanceDueDate);
+            if (days !== null) {
+              const dt = document.createElement("span");
+              dt.className = "date" + (days >= 0 && days < DUE_SOON_DAYS ? " due-soon" : "");
+              dt.textContent = (days < 0 ? "maintenance was due " : "due ") + formatDate(c.maintenanceDueDate);
+              li.appendChild(dt);
+            }
+          }
+          ul.appendChild(li);
+        });
+        det.append(s, ul); d.appendChild(det);
+        if (rows.length === 1) det.open = true;
+      } else d.textContent = "No certifications listed";
+      // Outside <details>, so it shows whether the list is open or not
+      const next = nextMaintenance(r);
+      if (next) {
+        const p = document.createElement("p");
+        p.className = "due" + (next.soon ? " due-soon" : "");
+        p.textContent = dueText(next);
+        d.appendChild(p);
+      }
+    }
+    // Latest earned Agentblazer level, with the date it was earned on hover
+    const ab = document.createElement("td"); ab.className = "agentblazer";
+    const abText = agentblazerText(r.agentblazer);
+    if (abText) {
+      ab.textContent = abText;
+      const earned = formatDate(r.agentblazer.completedAt.slice(0, 10));
+      if (earned) ab.title = "Earned " + earned;
+    } else { ab.classList.add("blank"); ab.textContent = r.pending ? "…" : "–"; }
+    tr.append(who, ...fromList, ...info, t, a, ab, d);
+    [...tr.children].forEach((td, i) => { td.dataset.col = CELL_COLS[i]; });
+    return tr;
+  }
+
+  // Single handle
+  $("singleForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = $("handleInput").value;
+    const h = normalizeHandle(raw);
+    if (!h) { setStatus(raw.trim() ? "That isn't a valid handle. Use letters, numbers, dots, dashes or underscores, or paste the profile link." : "Enter a handle first.", true); return; }
+    run([{ handle: h }], "the search box");
+  });
+
+  // File of handles
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && !$("fileInput").disabled) readFile(f); });
+  $("fileInput").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ""; });
+  // Excel (.xlsx/.xlsm) and CSV/text files both become a table of cells, then a list of people
+  function readFile(file) {
+    const excel = /\.(xlsx|xlsm)$/i.test(file.name);
+    if (!excel && /\.(xls|xlsb|numbers|ods)$/i.test(file.name)) {
+      setStatus(file.name + " is a spreadsheet format this page can't read. Save it as .xlsx or CSV and upload that.", true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let table;
+      try { table = excel ? await readXlsx(reader.result) : parseCsv(String(reader.result || "").replace(/^\uFEFF/, "")); }
+      catch (e) { setStatus(file.name + ": " + e.message, true); return; }
+      const { list, skipped } = peopleFromTable(table);
+      if (!list.length) { setStatus("No handles found in " + file.name + ". Put them in a column named handle or profileId, or in the first column.", true); return; }
+      let people = list;
+      let note = "";
+      if (list.length > MAX_HANDLES) { people = list.slice(0, MAX_HANDLES); note = " Only the first " + MAX_HANDLES + " were checked."; }
+      if (skipped) note += " Skipped " + skipped + " blank or unreadable entr" + (skipped === 1 ? "y" : "ies") + ".";
+      $("dropText").textContent = "Loaded " + file.name + ". Drop another file to check a new list.";
+      run(people, file.name).then(() => { if (note) setStatus($("status").textContent + note); });
+    };
+    reader.onerror = () => setStatus("Could not read " + file.name + ". Save it as .xlsx or CSV and try again.", true);
+    if (excel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
+  }
+
+  $("stopBtn").addEventListener("click", () => {
+    runId++;
+    const checked = rows.filter((r) => !r.pending).length;
+    rows = rows.filter((r) => !r.pending);
+    finish("Stopped after " + checked + " profile" + (checked === 1 ? "" : "s") + ".");
+  });
+
+  // Sorting: same column flips the direction; a new column starts A to Z, or highest first for counts
+  for (const th of document.querySelectorAll("th[data-sort]")) {
+    th.querySelector("button").addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (key === sort.key) sort = { key, dir: sort.dir === "asc" ? "desc" : "asc" };
+      else sort = { key, dir: key === "total" || key === "active" || key === "agentblazer" ? "desc" : "asc" };
+      render();
+    });
+  }
+
+  // Filtering. A message like "Downloaded 12 of 71 rows" no longer applies once the
+  // filters change, so clear it (but not the progress message during a run).
+  function filtersChanged() {
+    if ($("stopBtn").hidden) setStatus("");
+    recentPage = 1;
+    render();
+  }
+
+  // The view toggle: usual results <-> recent certs. Either way it starts again from page 1
+  $("viewToggle").addEventListener("click", () => {
+    view = view === "recent" ? "all" : "recent";
+    recentPage = 1;
+    $("viewToggle").setAttribute("aria-pressed", String(view === "recent"));
+    $("viewToggle").textContent = view === "recent" ? "All results" : "Recent certs";
+    showColumnChoices();
+    render();
+  });
+  $("recentNewer").addEventListener("click", () => { recentPage--; render(); });
+  $("recentOlder").addEventListener("click", () => { recentPage++; render(); });
+  $("filterText").addEventListener("input", (e) => { filters.text = e.target.value; filtersChanged(); });
+  for (const [field, id] of Object.entries(SELECTS)) {
+    $(id).addEventListener("change", (e) => { filters[field] = e.target.value; optionsKey = ""; filtersChanged(); });
+  }
+  $("clearFilters").addEventListener("click", clearFilters);
+
+  $("certList").addEventListener("change", (e) => {
+    const cb = e.target; if (cb.type !== "checkbox") return;
+    filters.certs = cb.checked ? [...filters.certs, cb.value] : filters.certs.filter((t) => t !== cb.value);
+    filtersChanged();
+  });
+  $("certSearch").addEventListener("input", () => updateCertPicker());
+  for (const r of document.querySelectorAll('input[name="certMode"]')) {
+    r.addEventListener("change", () => { filters.certMode = r.value; filtersChanged(); });
+  }
+  $("certActiveOnly").addEventListener("change", () => { filters.activeOnly = $("certActiveOnly").checked; filtersChanged(); });
+  $("certClear").addEventListener("click", () => { filters.certs = []; filtersChanged(); $("certSearch").focus(); });
+  $("certPick").addEventListener("toggle", () => { if ($("certPick").open) $("certSearch").focus(); });
+  // Close a picker on Escape or a click outside it
+  function closeOnOutside(pick) {
+    document.addEventListener("click", (e) => { if (pick.open && !pick.contains(e.target)) pick.open = false; });
+    pick.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pick.open) { pick.open = false; pick.querySelector("summary").focus(); }
+    });
+  }
+  closeOnOutside($("certPick"));
+  closeOnOutside($("colPick"));
+
+  // Columns picker. The <head> script has already applied any saved choice; this draws the boxes
+  // and keeps the choice, the page and the saved copy in step. Hiding only affects the screen.
+  let hiddenCols = [];
+  try { hiddenCols = hiddenColumns(localStorage.getItem(COLUMNS_KEY)); } catch {}
+  function applyColumns() {
+    document.documentElement.dataset.hideCols = hiddenCols.join(" ");
+    try { localStorage.setItem(COLUMNS_KEY, JSON.stringify(hiddenCols)); } catch {}  // blocked storage: still works for this visit
+    for (const li of Object.values(choiceItems)) { const box = li.querySelector("input"); if (!box.disabled) box.checked = !hiddenCols.includes(box.value); }
+    showColumnChoices();
+  }
+  // Only columns that can show right now are listed and counted: Leader, BU and Email need list data
+  function showColumnChoices() {
+    const keys = ["name", ...listPresent, ...COLUMNS.map((c) => c.key)];
+    // Only touch the list when it changes: moving a box would take focus away from it
+    const want = keys.map((k) => choiceItems[k]);
+    if (want.length !== $("colList").children.length || want.some((li, i) => $("colList").children[i] !== li)) $("colList").replaceChildren(...want);
+    const off = hiddenCols.filter((k) => keys.includes(k)).length;
+    $("colPickLabel").textContent = off ? (keys.length - off) + " of " + keys.length : "All";
+    $("colPick").classList.toggle("on", off > 0);
+    // The legend explains only the short names whose column is on show
+    const legend = $("legend"); legend.textContent = "";
+    for (const { short, meaning, col } of LEGEND) {
+      if (!keys.includes(col) || hiddenCols.includes(col) || (view === "recent" && col === "total")) continue;
+      const item = document.createElement("span"); const b = document.createElement("b"); b.textContent = short;
+      item.append(b, " " + meaning); legend.appendChild(item);
+    }
+    legend.hidden = !legend.childElementCount;
+  }
+  const choiceItems = {};
+  for (const { key, label } of [{ key: "name", label: "Trailblazer" }, ...LIST_COLUMNS, ...COLUMNS]) {
+    const li = document.createElement("li"); const lab = document.createElement("label");
+    const box = document.createElement("input"); box.type = "checkbox"; box.value = key; box.checked = true;
+    const name = document.createElement("span"); name.textContent = label;
+    lab.append(box, name);
+    if (key === "name") {
+      box.disabled = true;
+      const n = document.createElement("span"); n.className = "n"; n.textContent = "always shown"; lab.appendChild(n);
+    } else {
+      box.addEventListener("change", () => {
+        const off = new Set(hiddenCols);
+        if (box.checked) off.delete(key); else off.add(key);
+        hiddenCols = [...LIST_COLUMNS, ...COLUMNS].map((c) => c.key).filter((k) => off.has(k));
+        applyColumns();
+      });
+    }
+    li.appendChild(lab); choiceItems[key] = li;
+  }
+  $("colShowAll").addEventListener("click", () => {
+    hiddenCols = [];
+    applyColumns();
+    try { localStorage.removeItem(COLUMNS_KEY); } catch {}
+  });
+  applyColumns();
+
+  // The CSV covers the rows shown, in the order shown
+  function exportedRows() {
+    const visible = visibleRows();
+    const n = visible.filter((r) => !r.pending).length;
+    let label = filtersOn() ? n + " of " + rows.length + " rows" : n + " row" + (n === 1 ? "" : "s");
+    const c = filters.certs.length;
+    if (c) label += " holding " + (c === 1 ? "the chosen certification" : (filters.certMode === "all" ? "all " : "any ") + "of " + c + " certifications") + (filters.activeOnly ? " (active only)" : "");
+    return { visible, label };
+  }
+  // What the CSV buttons export: the usual one row per person, or in Recent view every recent cert (all pages)
+  function exportCsv() {
+    const { visible, label } = exportedRows();
+    if (view !== "recent") return { text: toCsv(visible) + csvLegend(visible), label, file: "trailblazer-certs.csv" };
+    const list = recentCerts(visible);
+    return { text: recentCsv(list) + csvLegend(visible, { certs: false }), file: "trailblazer-recent-certs.csv",
+      label: list.length + " certification" + (list.length === 1 ? "" : "s") + ", newest first" };
+  }
+  $("copyCsv").addEventListener("click", async () => {
+    const { text, label } = exportCsv();
+    try { await navigator.clipboard.writeText(text); setStatus("Copied " + label + " as CSV. Paste it into a spreadsheet."); }
+    catch (e) { setStatus("Copying was blocked by the browser. Use Download CSV instead.", true); }
+  });
+  $("downloadCsv").addEventListener("click", () => {
+    const { text, label, file } = exportCsv();
+    // The byte order mark first, so Excel reads accented names
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Downloaded " + label + ".");
+  });
+
+  // Light/dark toggle. The <head> script has already applied any saved choice; this keeps the button in step.
+  // Until someone clicks, the page follows the device setting, so the button follows it too.
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch {}
+  function showTheme() {
+    const dark = currentTheme(savedTheme, darkQuery.matches) === "dark";
+    $("themeToggle").setAttribute("aria-pressed", String(dark));
+    $("themeLabel").textContent = dark ? "Light mode" : "Dark mode";
+    $("themeMoon").toggleAttribute("hidden", dark);  // .hidden is HTML-only, so set the attribute on the SVGs
+    $("themeSun").toggleAttribute("hidden", !dark);
+  }
+  $("themeToggle").addEventListener("click", () => {
+    savedTheme = otherTheme(currentTheme(savedTheme, darkQuery.matches));
+    document.documentElement.dataset.theme = savedTheme;
+    try { localStorage.setItem(THEME_KEY, savedTheme); } catch {}  // blocked storage: still switches for this visit
+    showTheme();
+  });
+  darkQuery.addEventListener("change", showTheme);
+  showTheme();
+</script>
+</body>
+</html>

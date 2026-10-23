@@ -1,0 +1,7 @@
+name = "trailblazer-cert-counter"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# Files in public/ are served as-is; any other path (such as /api/profile) runs the Worker
+[assets]
+directory = "./public"

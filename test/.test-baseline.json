@@ -1,0 +1,2111 @@
+{
+  "testFiles": [
+    "test/worker.test.js",
+    "test/page.test.js",
+    "test/totals.test.js",
+    "test/sortfilter.test.js",
+    "test/maintenance.test.js",
+    "test/guard.test.js",
+    "test/xlsx.test.js"
+  ],
+  "files": {
+    "test/guard.test.js": {
+      "imports": [
+        "../scripts/test-guard.mjs:buildSnapshot",
+        "../scripts/test-guard.mjs:compareSnapshots",
+        "../scripts/test-guard.mjs:handleHook",
+        "../scripts/test-guard.mjs:matchRuntimeNames",
+        "../scripts/test-guard.mjs:parseTestFile",
+        "../scripts/test-guard.mjs:runFindings",
+        "../scripts/test-guard.mjs:snapshotGate",
+        "../scripts/test-guard.mjs:testFilesFromScript",
+        "node:assert/strict:default",
+        "node:fs:readFileSync",
+        "node:test:describe",
+        "node:test:test",
+        "utf8:default"
+      ],
+      "preambleHash": "210c70d104e0bef4",
+      "tests": [
+        {
+          "name": "reading test files > finds real tests around regexes, templates and comments",
+          "dynamic": false,
+          "bodyHash": "640513c2f85b4352",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "reading test files > a loop-generated test matches all of its runtime names",
+          "dynamic": false,
+          "bodyHash": "324a48c8b6a89062",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "reading test files > a loop test named by a variable matches its runtime names only within its describe block",
+          "dynamic": false,
+          "bodyHash": "f9950732b6b26aa6",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "reading test files > nested describe blocks give full names",
+          "dynamic": false,
+          "bodyHash": "bf39afb6e4addc0b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "reading test files > reads the test file list from the npm test script",
+          "dynamic": false,
+          "bodyHash": "d582aec9cf7ed392",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > an unchanged test file produces no findings",
+          "dynamic": false,
+          "bodyHash": "91a05eed64999efd",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a new test is reported as an addition and passes",
+          "dynamic": false,
+          "bodyHash": "abe28e10bb8c30c1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a removed test needs sign-off",
+          "dynamic": false,
+          "bodyHash": "67a6d420c64fb5b1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a renamed test counts as removed and needs sign-off",
+          "dynamic": false,
+          "bodyHash": "0bf3ebf416597a11",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > adding ${label} needs sign-off",
+          "dynamic": true,
+          "bodyHash": "2f80bb827a1f20ef",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a changed expected value needs sign-off",
+          "dynamic": false,
+          "bodyHash": "944c6374536b0879",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a deleted assertion needs sign-off and shows the counts",
+          "dynamic": false,
+          "bodyHash": "f7ba3234991ca5ba",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > reformatting a test is not an edit",
+          "dynamic": false,
+          "bodyHash": "2d2e7f075a194a48",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > changed shared test data needs sign-off",
+          "dynamic": false,
+          "bodyHash": "be42bb0bddbcd1ee",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > an added import passes, a removed import needs sign-off",
+          "dynamic": false,
+          "bodyHash": "3e4cbe4d573de1a0",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a test file dropped from npm test needs sign-off",
+          "dynamic": false,
+          "bodyHash": "186d08ac626c96e0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a changed fixture file needs sign-off",
+          "dynamic": false,
+          "bodyHash": "2ed6baf1c5a697a0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > fewer runtime tests than before needs sign-off",
+          "dynamic": false,
+          "bodyHash": "9fea6e1063ea3566",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "comparing against the saved list > a runtime test with no matching source needs sign-off",
+          "dynamic": false,
+          "bodyHash": "e6716df2727b406a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "running the tests > a failing test is a must-fix finding",
+          "dynamic": false,
+          "bodyHash": "c4a1d17f1e784215",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "running the tests > skipped, todo and cancelled counts above zero are must-fix",
+          "dynamic": false,
+          "bodyHash": "092d10e0892b6864",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "running the tests > a clean run has no findings",
+          "dynamic": false,
+          "bodyHash": "c8a8683e0a66204e",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "before an edit > editing the baseline is denied (${label})",
+          "dynamic": true,
+          "bodyHash": "9fbd134c1462cef3",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "before an edit > editing the guard script or hook settings is denied",
+          "dynamic": false,
+          "bodyHash": "3d96cec97d206a67",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "before an edit > shell commands that save a baseline are denied",
+          "dynamic": false,
+          "bodyHash": "f268a34c8a012f68",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "before an edit > editing a source file or running npm test is allowed",
+          "dynamic": false,
+          "bodyHash": "3e9736320e4e0d84",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "before an edit > a malformed event is allowed with a warning",
+          "dynamic": false,
+          "bodyHash": "87dc363e6fa1db37",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "after an edit > Claude Code gets the summary in hookSpecificOutput",
+          "dynamic": false,
+          "bodyHash": "ae56a1549cb96cce",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "after an edit > Copilot gets the summary in additionalContext",
+          "dynamic": false,
+          "bodyHash": "28d5bcf187f61463",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "after an edit > the after-edit check never blocks",
+          "dynamic": false,
+          "bodyHash": "7f57951ff8999500",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "after an edit > test files and unknown paths run the tests",
+          "dynamic": false,
+          "bodyHash": "c74bfa438106bbe1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "after an edit > editing README.md does not run the tests",
+          "dynamic": false,
+          "bodyHash": "e2d673220a7fc3e7",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "end of turn > failing tests block the end of the turn",
+          "dynamic": false,
+          "bodyHash": "99b177a5de156b36",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "end of turn > sign-off items block once and tell the agent to ask the user",
+          "dynamic": false,
+          "bodyHash": "77604d65b262fb2a",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "end of turn > sign-off items allow the second stop with a message to the user",
+          "dynamic": false,
+          "bodyHash": "e8781c6ac9b4be1c",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "end of turn > failing tests stop blocking after 3 attempts in a row",
+          "dynamic": false,
+          "bodyHash": "0b1115102aa34f54",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "end of turn > a passing turn resets the block counter",
+          "dynamic": false,
+          "bodyHash": "f7e8c8c4fdd5f1f6",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "end of turn > a clean run lets the turn end",
+          "dynamic": false,
+          "bodyHash": "98991f65cae78652",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saving a new baseline > refused while any test fails",
+          "dynamic": false,
+          "bodyHash": "302334139aff8f6f",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saving a new baseline > refused outside an interactive terminal",
+          "dynamic": false,
+          "bodyHash": "2699ef2fc8e049cd",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saving a new baseline > lists what is accepted and needs confirmation",
+          "dynamic": false,
+          "bodyHash": "046f87df48a116f1",
+          "asserts": 3,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "reading test files > finds real tests around regexes, templates and comments",
+        "reading test files > a loop-generated test matches all of its runtime names",
+        "reading test files > a loop test named by a variable matches its runtime names only within its describe block",
+        "reading test files > nested describe blocks give full names",
+        "reading test files > reads the test file list from the npm test script",
+        "comparing against the saved list > an unchanged test file produces no findings",
+        "comparing against the saved list > a new test is reported as an addition and passes",
+        "comparing against the saved list > a removed test needs sign-off",
+        "comparing against the saved list > a renamed test counts as removed and needs sign-off",
+        "comparing against the saved list > adding test.skip needs sign-off",
+        "comparing against the saved list > adding test.todo needs sign-off",
+        "comparing against the saved list > adding test.only needs sign-off",
+        "comparing against the saved list > adding describe.skip needs sign-off",
+        "comparing against the saved list > adding { skip: true } needs sign-off",
+        "comparing against the saved list > adding { todo: true } needs sign-off",
+        "comparing against the saved list > a changed expected value needs sign-off",
+        "comparing against the saved list > a deleted assertion needs sign-off and shows the counts",
+        "comparing against the saved list > reformatting a test is not an edit",
+        "comparing against the saved list > changed shared test data needs sign-off",
+        "comparing against the saved list > an added import passes, a removed import needs sign-off",
+        "comparing against the saved list > a test file dropped from npm test needs sign-off",
+        "comparing against the saved list > a changed fixture file needs sign-off",
+        "comparing against the saved list > fewer runtime tests than before needs sign-off",
+        "comparing against the saved list > a runtime test with no matching source needs sign-off",
+        "running the tests > a failing test is a must-fix finding",
+        "running the tests > skipped, todo and cancelled counts above zero are must-fix",
+        "running the tests > a clean run has no findings",
+        "before an edit > editing the baseline is denied (Claude Code)",
+        "before an edit > editing the baseline is denied (Copilot)",
+        "before an edit > editing the guard script or hook settings is denied",
+        "before an edit > shell commands that save a baseline are denied",
+        "before an edit > editing a source file or running npm test is allowed",
+        "before an edit > a malformed event is allowed with a warning",
+        "after an edit > Claude Code gets the summary in hookSpecificOutput",
+        "after an edit > Copilot gets the summary in additionalContext",
+        "after an edit > the after-edit check never blocks",
+        "after an edit > test files and unknown paths run the tests",
+        "after an edit > editing README.md does not run the tests",
+        "end of turn > failing tests block the end of the turn",
+        "end of turn > sign-off items block once and tell the agent to ask the user",
+        "end of turn > sign-off items allow the second stop with a message to the user",
+        "end of turn > failing tests stop blocking after 3 attempts in a row",
+        "end of turn > a passing turn resets the block counter",
+        "end of turn > a clean run lets the turn end",
+        "saving a new baseline > refused while any test fails",
+        "saving a new baseline > refused outside an interactive terminal",
+        "saving a new baseline > lists what is accepted and needs confirmation"
+      ]
+    },
+    "test/maintenance.test.js": {
+      "imports": [
+        "../public/core.js:activeCount",
+        "../public/core.js:certCounts",
+        "../public/core.js:certStatus",
+        "../public/core.js:daysUntil",
+        "../public/core.js:dueText",
+        "../public/core.js:formatDate",
+        "../public/core.js:isExpired",
+        "../public/core.js:isLapsed",
+        "../public/core.js:nextMaintenance",
+        "../public/core.js:parseCsv",
+        "../public/core.js:summarize",
+        "../public/core.js:toCsv",
+        "node:assert/strict:default",
+        "node:test:describe",
+        "node:test:test"
+      ],
+      "preambleHash": "4ed1fc668fdda7ea",
+      "tests": [
+        {
+          "name": "daysUntil > ${date} is ${days} days away",
+          "dynamic": true,
+          "bodyHash": "c21c842930556a67",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "daysUntil > time of day does not matter",
+          "dynamic": false,
+          "bodyHash": "4bb7a42ab6cd4040",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "daysUntil > ${JSON.stringify(bad)} is not a date",
+          "dynamic": true,
+          "bodyHash": "a3af48daa4f5ce3e",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "formatDate > short US format, independent of the viewer's time zone",
+          "dynamic": false,
+          "bodyHash": "ba5b188ae2b29adb",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "formatDate > not a date",
+          "dynamic": false,
+          "bodyHash": "7709796660e89e89",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "lapsed certifications count as expired > Maintenance Due with a past date has lapsed",
+          "dynamic": false,
+          "bodyHash": "e54fb32fd2d16254",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "lapsed certifications count as expired > due today or later has not lapsed",
+          "dynamic": false,
+          "bodyHash": "dc65f7b5b790e475",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "lapsed certifications count as expired > only Maintenance Due certifications can lapse",
+          "dynamic": false,
+          "bodyHash": "1bfc40fde06ff476",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "lapsed certifications count as expired > already expired stays expired, and is not reported as lapsed",
+          "dynamic": false,
+          "bodyHash": "a1686fab5b098de6",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "lapsed certifications count as expired > a missing or unreadable date does not lapse",
+          "dynamic": false,
+          "bodyHash": "aa375564c3d7a5ee",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > nothing in Maintenance Due",
+          "dynamic": false,
+          "bodyHash": "52b474c67d21b322",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > error and loading rows have none",
+          "dynamic": false,
+          "bodyHash": "a266640e0c77ad92",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > earliest date, with how many certifications are due that day",
+          "dynamic": false,
+          "bodyHash": "3aef2358142f4271",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > lapsed and expired certifications are skipped",
+          "dynamic": false,
+          "bodyHash": "e13ff1bffce92d07",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > none left once every due date has passed",
+          "dynamic": false,
+          "bodyHash": "88b656c2e8a842b8",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > unreadable dates are skipped",
+          "dynamic": false,
+          "bodyHash": "288304bbd1e13972",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "nextMaintenance > due in ${days} days: soon = ${soon}",
+          "dynamic": true,
+          "bodyHash": "f3ba610ff96a7564",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "dueText > ${text}",
+          "dynamic": true,
+          "bodyHash": "d669e3bffa4096bd",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "counts, totals and CSV follow lapsing > a lapsed certification is not active",
+          "dynamic": false,
+          "bodyHash": "74f8fa2851df75b1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "counts, totals and CSV follow lapsing > totals line agrees",
+          "dynamic": false,
+          "bodyHash": "0f448ac40f7bf525",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "counts, totals and CSV follow lapsing > CSV agrees and lists the lapsed certification as Expired",
+          "dynamic": false,
+          "bodyHash": "f7da970b4a4bdd47",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "counts, totals and CSV follow lapsing > works when called through Array.map",
+          "dynamic": false,
+          "bodyHash": "e495bf0473a67c65",
+          "asserts": 5,
+          "markers": []
+        },
+        {
+          "name": "counts, totals and CSV follow lapsing > without dates nothing changes: the reported profile is still 23 of 23 active",
+          "dynamic": false,
+          "bodyHash": "0428bc8b22bf14d7",
+          "asserts": 1,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "daysUntil > 2026-10-21 is 0 days away",
+        "daysUntil > 2026-10-22 is 1 days away",
+        "daysUntil > 2026-10-20 is -1 days away",
+        "daysUntil > 2026-10-1 is -20 days away",
+        "daysUntil > 2026-11-1 is 11 days away",
+        "daysUntil > 2026-11-2 is 12 days away",
+        "daysUntil > 2027-1-1 is 72 days away",
+        "daysUntil > 2027-4-16 is 177 days away",
+        "daysUntil > 2027-04-16 is 177 days away",
+        "daysUntil > time of day does not matter",
+        "daysUntil > null is not a date",
+        "daysUntil > undefined is not a date",
+        "daysUntil > \"\" is not a date",
+        "daysUntil > \"soon\" is not a date",
+        "daysUntil > \"2027-13-1\" is not a date",
+        "daysUntil > \"2027-2-30\" is not a date",
+        "daysUntil > \"2027-4\" is not a date",
+        "daysUntil > \"16/04/2027\" is not a date",
+        "daysUntil > 20270416 is not a date",
+        "formatDate > short US format, independent of the viewer's time zone",
+        "formatDate > not a date",
+        "lapsed certifications count as expired > Maintenance Due with a past date has lapsed",
+        "lapsed certifications count as expired > due today or later has not lapsed",
+        "lapsed certifications count as expired > only Maintenance Due certifications can lapse",
+        "lapsed certifications count as expired > already expired stays expired, and is not reported as lapsed",
+        "lapsed certifications count as expired > a missing or unreadable date does not lapse",
+        "nextMaintenance > nothing in Maintenance Due",
+        "nextMaintenance > error and loading rows have none",
+        "nextMaintenance > earliest date, with how many certifications are due that day",
+        "nextMaintenance > lapsed and expired certifications are skipped",
+        "nextMaintenance > none left once every due date has passed",
+        "nextMaintenance > unreadable dates are skipped",
+        "nextMaintenance > due in 0 days: soon = true",
+        "nextMaintenance > due in 1 days: soon = true",
+        "nextMaintenance > due in 6 days: soon = true",
+        "nextMaintenance > due in 7 days: soon = false",
+        "nextMaintenance > due in 40 days: soon = false",
+        "dueText > Next maintenance due Apr 16, 2027 (in 177 days)",
+        "dueText > Next maintenance due Apr 16, 2027 (in 177 days) · 7 certifications",
+        "dueText > Next maintenance due Oct 28, 2026 (in 7 days)",
+        "dueText > Next maintenance due Oct 23, 2026 (in 2 days) · 2 certifications",
+        "dueText > Next maintenance due Oct 22, 2026 (tomorrow)",
+        "dueText > Next maintenance due Oct 21, 2026 (today)",
+        "counts, totals and CSV follow lapsing > a lapsed certification is not active",
+        "counts, totals and CSV follow lapsing > totals line agrees",
+        "counts, totals and CSV follow lapsing > CSV agrees and lists the lapsed certification as Expired",
+        "counts, totals and CSV follow lapsing > works when called through Array.map",
+        "counts, totals and CSV follow lapsing > without dates nothing changes: the reported profile is still 23 of 23 active"
+      ]
+    },
+    "test/page.test.js": {
+      "imports": [
+        "../public/core.js:*",
+        "../public/core.js:THEME_KEY",
+        "../public/core.js:activeCount",
+        "../public/core.js:cleanResult",
+        "../public/core.js:csvFile",
+        "../public/core.js:currentTheme",
+        "../public/core.js:fetchProfile",
+        "../public/core.js:handlesFromFile",
+        "../public/core.js:normalizeHandle",
+        "../public/core.js:otherTheme",
+        "../public/core.js:toCsv",
+        "node:assert/strict:default",
+        "node:fs/promises:readFile",
+        "node:test:afterEach",
+        "node:test:describe",
+        "node:test:mock",
+        "node:test:test",
+        "utf8:default"
+      ],
+      "preambleHash": "de6b0b5bf5e832d8",
+      "tests": [
+        {
+          "name": "normalizeHandle > ${JSON}",
+          "dynamic": true,
+          "bodyHash": "cd5aca65c6d2f3dd",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > one line of comma-separated handles (the uploaded list)",
+          "dynamic": false,
+          "bodyHash": "91bef4c5886868e1",
+          "asserts": 5,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > one handle per row with a handle header",
+          "dynamic": false,
+          "bodyHash": "7f5208825c5a88a5",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > one handle per row without a header",
+          "dynamic": false,
+          "bodyHash": "6a6d0eee3a756079",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > handles in a second column, found by header",
+          "dynamic": false,
+          "bodyHash": "d75c345c1410db9a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > profile links instead of handles",
+          "dynamic": false,
+          "bodyHash": "16961fc5777fade9",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > duplicates removed, ignoring case",
+          "dynamic": false,
+          "bodyHash": "1db458a495e71deb",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > blank or invalid entries counted as skipped",
+          "dynamic": false,
+          "bodyHash": "a142ec55044682bf",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > quoted cells and a byte order mark",
+          "dynamic": false,
+          "bodyHash": "2c71a37baaf8274d",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "handlesFromFile > empty file",
+          "dynamic": false,
+          "bodyHash": "9e18ef4d7cbcd6a1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > ${label} is unusable",
+          "dynamic": true,
+          "bodyHash": "d500e74c2775e93d",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > an error message wins",
+          "dynamic": false,
+          "bodyHash": "42776d223dee06d0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > an error that is not text is ignored",
+          "dynamic": false,
+          "bodyHash": "cc819cfea23bd19c",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > a good reply keeps its fields",
+          "dynamic": false,
+          "bodyHash": "852191b3ff8498e0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > the handle comes from the request, not the reply",
+          "dynamic": false,
+          "bodyHash": "f9d616e6a3a9845a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > fields that are not text become null",
+          "dynamic": false,
+          "bodyHash": "44f2f4ac8d59ce2b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > keeps a good Agentblazer status",
+          "dynamic": false,
+          "bodyHash": "df5796bad3f294a5",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > an Agentblazer status that is ${label} is left out",
+          "dynamic": true,
+          "bodyHash": "9ee9ae25a1eaa9dc",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > an Agentblazer status with odd edition or level is tidied",
+          "dynamic": false,
+          "bodyHash": "73da747448e47616",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cleanResult > bad certification entries are dropped or repaired",
+          "dynamic": false,
+          "bodyHash": "757c025f7d243eb1",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > asks the Worker for the handle and returns the cleaned reply",
+          "dynamic": false,
+          "bodyHash": "0232b72708ef5657",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > encodes the handle in the URL",
+          "dynamic": false,
+          "bodyHash": "5b015aa253b14eea",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > Worker unreachable",
+          "dynamic": false,
+          "bodyHash": "23fc5680e24ed295",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > gives up after exactly 45 seconds",
+          "dynamic": false,
+          "bodyHash": "447be116ebc8b7a3",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > an unusable reply reports its HTTP status",
+          "dynamic": false,
+          "bodyHash": "a82a4a2a6c8535a6",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "fetchProfile > an error from the Worker is passed on",
+          "dynamic": false,
+          "bodyHash": "d35c85584f02e8b1",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "activeCount > counts certifications that are not expired",
+          "dynamic": false,
+          "bodyHash": "d1c9d7a05c397c09",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "activeCount > error rows count zero",
+          "dynamic": false,
+          "bodyHash": "adb6e02e963e70f1",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > header and a normal row",
+          "dynamic": false,
+          "bodyHash": "28adf0683d0f49ee",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > commas, quotes and line breaks are escaped",
+          "dynamic": false,
+          "bodyHash": "919c3b7eb972255a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > error rows keep the message and leave counts blank",
+          "dynamic": false,
+          "bodyHash": "92a2676343ce6b2b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > Agentblazer status has its own column",
+          "dynamic": false,
+          "bodyHash": "f54cf9031c0f107a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > pending rows are left out",
+          "dynamic": false,
+          "bodyHash": "41d3baa5f198165f",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export > downloaded file starts with a byte order mark so Excel reads accented names",
+          "dynamic": false,
+          "bodyHash": "ce7bff5ee69fb7c4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "agentblazerText > level and edition year",
+          "dynamic": false,
+          "bodyHash": "22c0f9f9a69593c5",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "agentblazerText > level alone when there is no edition",
+          "dynamic": false,
+          "bodyHash": "8b98a51721d70f22",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "agentblazerText > no status is an empty string",
+          "dynamic": false,
+          "bodyHash": "ff8a69a865dd2193",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "peopleFromTable > reads Name, profileId, Leader, BU and email",
+          "dynamic": false,
+          "bodyHash": "62043e408a748d26",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "peopleFromTable > finds the columns in any order, case and common spelling",
+          "dynamic": false,
+          "bodyHash": "d89a5ca464e616b5",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "peopleFromTable > optional columns can be missing",
+          "dynamic": false,
+          "bodyHash": "0ffbdc337fc09d30",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "peopleFromTable > skips blank or invalid ids and keeps the first of a repeated id",
+          "dynamic": false,
+          "bodyHash": "5328a3c195f11cbc",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "peopleFromTable > a plain list of handles still works",
+          "dynamic": false,
+          "bodyHash": "bdf2b8c731ba616a",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "list fields > LIST_FIELDS are leader, bu and email",
+          "dynamic": false,
+          "bodyHash": "cfb677968a0f07bc",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "list fields > listFieldsPresent names the fields some row has",
+          "dynamic": false,
+          "bodyHash": "725ff1f78c401045",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "list fields > hiddenColumns keeps list columns, in table order",
+          "dynamic": false,
+          "bodyHash": "ff1d84749130b091",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export with list fields > Leader, BU and Email columns follow Name",
+          "dynamic": false,
+          "bodyHash": "21a2405871829981",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "CSV export with list fields > a failed lookup uses the Name from the file",
+          "dynamic": false,
+          "bodyHash": "1e382b7d1058e464",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "CSV export with list fields > the Trailhead name wins over the file Name",
+          "dynamic": false,
+          "bodyHash": "5230c68ced93831d",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "recent certs > lists every dated certification, newest first",
+          "dynamic": false,
+          "bodyHash": "777996846393ac25",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "recent certs > entries carry the handle, LDR, BU and status",
+          "dynamic": false,
+          "bodyHash": "eeb59a9227e88684",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "recent certs > skips pending and error rows and undated certs",
+          "dynamic": false,
+          "bodyHash": "dbfce426624a4e46",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "recent certs > pageOf splits into pages of ten",
+          "dynamic": false,
+          "bodyHash": "adb41f484b5fbe21",
+          "asserts": 6,
+          "markers": []
+        },
+        {
+          "name": "recent certs > earnedText says when, and how long ago",
+          "dynamic": false,
+          "bodyHash": "44fc1edebd47f449",
+          "asserts": 5,
+          "markers": []
+        },
+        {
+          "name": "recent certs > recentCsv with and without LDR and BU",
+          "dynamic": false,
+          "bodyHash": "595cd0c8a167091f",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "recent certs > csvLegend without Certs",
+          "dynamic": false,
+          "bodyHash": "5ab04cade5437abf",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "short column names and legend > the Columns picker labels are LDR and Certs",
+          "dynamic": false,
+          "bodyHash": "4254f2d57cb375a1",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "short column names and legend > an LDR column in an uploaded file is the leader",
+          "dynamic": false,
+          "bodyHash": "794154e5bfe16c0d",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "short column names and legend > CSV legend for a list with LDR and BU",
+          "dynamic": false,
+          "bodyHash": "e84f7f3a303df263",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "short column names and legend > CSV legend without list data explains only Certs",
+          "dynamic": false,
+          "bodyHash": "8d3c5694b0782158",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "short column names and legend > the legend parses as separate rows after the data",
+          "dynamic": false,
+          "bodyHash": "d0a51ff23442aeab",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "columns > COLUMNS lists the hideable columns in table order, without Trailblazer",
+          "dynamic": false,
+          "bodyHash": "248f15d03d40b1d7",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "columns > the saved choice lives under the \"hiddenColumns\" key",
+          "dynamic": false,
+          "bodyHash": "e3ebbcefc8d1a622",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "columns > reads a saved list, keeping known keys in table order without repeats",
+          "dynamic": false,
+          "bodyHash": "76fcb6c4cd9e2872",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "columns > a saved value of ${JSON.stringify(saved)} hides nothing",
+          "dynamic": true,
+          "bodyHash": "80a990062d35876e",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "theme > the saved choice lives under the \"theme\" key",
+          "dynamic": false,
+          "bodyHash": "6d02da8597ede266",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "theme > with nothing saved, follows the device setting",
+          "dynamic": false,
+          "bodyHash": "3570acf43d881430",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "theme > a saved choice wins over the device setting",
+          "dynamic": false,
+          "bodyHash": "40232330aab02d43",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "theme > ignores a saved value of ${JSON.stringify(saved)}",
+          "dynamic": true,
+          "bodyHash": "10adbda12841da1f",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "theme > otherTheme flips light and dark",
+          "dynamic": false,
+          "bodyHash": "7261bdb19afbcf5c",
+          "asserts": 2,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "normalizeHandle > \"ada\" -> \"ada\"",
+        "normalizeHandle > \"  ada  \" -> \"ada\"",
+        "normalizeHandle > \"\\\"ada\\\"\" -> \"ada\"",
+        "normalizeHandle > \"@ada\" -> \"ada\"",
+        "normalizeHandle > \"https://www.salesforce.com/trailblazer/ada\" -> \"ada\"",
+        "normalizeHandle > \"https://www.salesforce.com/trailblazer/ada?tab=certs\" -> \"ada\"",
+        "normalizeHandle > \"https://trailblazer.me/id/ada-l\" -> \"ada-l\"",
+        "normalizeHandle > \"https://trailhead.com/me/ada.l\" -> \"ada.l\"",
+        "normalizeHandle > \"\" -> \"\"",
+        "normalizeHandle > null -> \"\"",
+        "normalizeHandle > undefined -> \"\"",
+        "normalizeHandle > \"not a handle\" -> \"\"",
+        "normalizeHandle > \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" -> \"\"",
+        "handlesFromFile > one line of comma-separated handles (the uploaded list)",
+        "handlesFromFile > one handle per row with a handle header",
+        "handlesFromFile > one handle per row without a header",
+        "handlesFromFile > handles in a second column, found by header",
+        "handlesFromFile > profile links instead of handles",
+        "handlesFromFile > duplicates removed, ignoring case",
+        "handlesFromFile > blank or invalid entries counted as skipped",
+        "handlesFromFile > quoted cells and a byte order mark",
+        "handlesFromFile > empty file",
+        "cleanResult > null is unusable",
+        "cleanResult > an HTML string is unusable",
+        "cleanResult > a number is unusable",
+        "cleanResult > an empty object is unusable",
+        "cleanResult > certs that are not a list is unusable",
+        "cleanResult > an error that is not text, without certs is unusable",
+        "cleanResult > an error message wins",
+        "cleanResult > an error that is not text is ignored",
+        "cleanResult > a good reply keeps its fields",
+        "cleanResult > the handle comes from the request, not the reply",
+        "cleanResult > fields that are not text become null",
+        "cleanResult > keeps a good Agentblazer status",
+        "cleanResult > an Agentblazer status that is null is left out",
+        "cleanResult > an Agentblazer status that is a string is left out",
+        "cleanResult > an Agentblazer status that is no title is left out",
+        "cleanResult > an Agentblazer status that is no earned date is left out",
+        "cleanResult > an Agentblazer status that is a title that is not text is left out",
+        "cleanResult > an Agentblazer status with odd edition or level is tidied",
+        "cleanResult > bad certification entries are dropped or repaired",
+        "fetchProfile > asks the Worker for the handle and returns the cleaned reply",
+        "fetchProfile > encodes the handle in the URL",
+        "fetchProfile > Worker unreachable",
+        "fetchProfile > gives up after exactly 45 seconds",
+        "fetchProfile > an unusable reply reports its HTTP status",
+        "fetchProfile > an error from the Worker is passed on",
+        "activeCount > counts certifications that are not expired",
+        "activeCount > error rows count zero",
+        "CSV export > header and a normal row",
+        "CSV export > commas, quotes and line breaks are escaped",
+        "CSV export > error rows keep the message and leave counts blank",
+        "CSV export > Agentblazer status has its own column",
+        "CSV export > pending rows are left out",
+        "CSV export > downloaded file starts with a byte order mark so Excel reads accented names",
+        "agentblazerText > level and edition year",
+        "agentblazerText > level alone when there is no edition",
+        "agentblazerText > no status is an empty string",
+        "peopleFromTable > reads Name, profileId, Leader, BU and email",
+        "peopleFromTable > finds the columns in any order, case and common spelling",
+        "peopleFromTable > optional columns can be missing",
+        "peopleFromTable > skips blank or invalid ids and keeps the first of a repeated id",
+        "peopleFromTable > a plain list of handles still works",
+        "list fields > LIST_FIELDS are leader, bu and email",
+        "list fields > listFieldsPresent names the fields some row has",
+        "list fields > hiddenColumns keeps list columns, in table order",
+        "CSV export with list fields > Leader, BU and Email columns follow Name",
+        "CSV export with list fields > a failed lookup uses the Name from the file",
+        "CSV export with list fields > the Trailhead name wins over the file Name",
+        "recent certs > lists every dated certification, newest first",
+        "recent certs > entries carry the handle, LDR, BU and status",
+        "recent certs > skips pending and error rows and undated certs",
+        "recent certs > pageOf splits into pages of ten",
+        "recent certs > earnedText says when, and how long ago",
+        "recent certs > recentCsv with and without LDR and BU",
+        "recent certs > csvLegend without Certs",
+        "short column names and legend > the Columns picker labels are LDR and Certs",
+        "short column names and legend > an LDR column in an uploaded file is the leader",
+        "short column names and legend > CSV legend for a list with LDR and BU",
+        "short column names and legend > CSV legend without list data explains only Certs",
+        "short column names and legend > the legend parses as separate rows after the data",
+        "columns > COLUMNS lists the hideable columns in table order, without Trailblazer",
+        "columns > the saved choice lives under the \"hiddenColumns\" key",
+        "columns > reads a saved list, keeping known keys in table order without repeats",
+        "columns > a saved value of null hides nothing",
+        "columns > a saved value of undefined hides nothing",
+        "columns > a saved value of \"\" hides nothing",
+        "columns > a saved value of \"employer\" hides nothing",
+        "columns > a saved value of \"{\\\"employer\\\":true}\" hides nothing",
+        "columns > a saved value of \"\\\"employer\\\"\" hides nothing",
+        "columns > a saved value of \"[\" hides nothing",
+        "columns > a saved value of \"42\" hides nothing",
+        "theme > the saved choice lives under the \"theme\" key",
+        "theme > with nothing saved, follows the device setting",
+        "theme > a saved choice wins over the device setting",
+        "theme > ignores a saved value of \"blue\"",
+        "theme > ignores a saved value of \"\"",
+        "theme > ignores a saved value of \"Dark\"",
+        "theme > ignores a saved value of undefined",
+        "theme > otherTheme flips light and dark"
+      ]
+    },
+    "test/sortfilter.test.js": {
+      "imports": [
+        "../public/core.js:*",
+        "../public/core.js:DEFAULT_SORT",
+        "../public/core.js:NOT_SET",
+        "../public/core.js:certCounts",
+        "../public/core.js:certOptions",
+        "../public/core.js:filterOptions",
+        "../public/core.js:filterRows",
+        "../public/core.js:parseCsv",
+        "../public/core.js:sortRows",
+        "../public/core.js:summarize",
+        "../public/core.js:toCsv",
+        "node:assert/strict:default",
+        "node:test:describe",
+        "node:test:test"
+      ],
+      "preambleHash": "3b6f03f07d9937f2",
+      "tests": [
+        {
+          "name": "sortRows > default order is most certifications first, like before",
+          "dynamic": false,
+          "bodyHash": "f4925e72557fbad4",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "sortRows > missing or unknown sort falls back to the default",
+          "dynamic": false,
+          "bodyHash": "5fabe865cdaf3b5e",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "sortRows > ${key} ${dir}",
+          "dynamic": true,
+          "bodyHash": "bc774de436456e13",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sortRows > error rows and loading rows stay at the bottom for every column and direction",
+          "dynamic": false,
+          "bodyHash": "00d70dda05a48a84",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sortRows > text sorts ignore case and accents",
+          "dynamic": false,
+          "bodyHash": "73f64d41e242485b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sortRows > numbers inside text sort in natural order",
+          "dynamic": false,
+          "bodyHash": "6bd989e166d897dc",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sortRows > does not change the input",
+          "dynamic": false,
+          "bodyHash": "8561e667bf81e740",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sorting by Agentblazer status > agentblazer is a sort key",
+          "dynamic": false,
+          "bodyHash": "0876c1971b2539f9",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sorting by Agentblazer status > descending: highest level first, newest first within a level, no status last",
+          "dynamic": false,
+          "bodyHash": "b86969f68fcfd6ad",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "sorting by Agentblazer status > ascending: lowest level first, older first within a level, no status still last",
+          "dynamic": false,
+          "bodyHash": "061b77762edafc1c",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterRows > no filters keeps every row in order",
+          "dynamic": false,
+          "bodyHash": "8ae52518796ca01b",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "filterRows > search ${JSON.stringify(text)}",
+          "dynamic": true,
+          "bodyHash": "aaacabc283d16cf3",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterRows > dropdowns match the exact value",
+          "dynamic": false,
+          "bodyHash": "dbeae69316d62e6f",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "filterRows > \"(not set)\" matches blank values, including error and loading rows",
+          "dynamic": false,
+          "bodyHash": "be917163c710dfcd",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "filterRows > a dropdown value hides error and loading rows",
+          "dynamic": false,
+          "bodyHash": "9993b6b2cfabd390",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterRows > all filters must match",
+          "dynamic": false,
+          "bodyHash": "38b569f85b799c98",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "filterRows > does not change the input",
+          "dynamic": false,
+          "bodyHash": "df2f639263fa259c",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterOptions > distinct values sorted A to Z with counts, and whether any are blank",
+          "dynamic": false,
+          "bodyHash": "abb110ddb5043084",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterOptions > loading rows are ignored",
+          "dynamic": false,
+          "bodyHash": "f51967fb6aa79b54",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "filterOptions > values differing only by spelling stay separate",
+          "dynamic": false,
+          "bodyHash": "0478b044e255efe1",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "filterOptions > no rows",
+          "dynamic": false,
+          "bodyHash": "24a1714aed833634",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cert filter > any: people holding at least one chosen cert; all: every chosen cert",
+          "dynamic": false,
+          "bodyHash": "6086b9d43e561d05",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "cert filter > no certs chosen keeps every row",
+          "dynamic": false,
+          "bodyHash": "6503c43649028f21",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cert filter > certOptions counts people per cert, most held first, ignoring loading and failed rows",
+          "dynamic": false,
+          "bodyHash": "31226569ff2f8045",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cert filter > active only ignores expired certs in any mode",
+          "dynamic": false,
+          "bodyHash": "1f4504f422c9e783",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cert filter > active only needs every chosen cert active in all mode",
+          "dynamic": false,
+          "bodyHash": "3d26af0332a7c15e",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "cert filter > certOptions counts only active holders when active only is on",
+          "dynamic": false,
+          "bodyHash": "c87c499429ed6b67",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "cert filter > all mode with one cert matches any mode",
+          "dynamic": false,
+          "bodyHash": "62e2dddf5e8c18b8",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cert filter > a cert nobody holds returns no rows",
+          "dynamic": false,
+          "bodyHash": "692c392b7302a88d",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cert filter > cert filter combines with a dropdown and with text search",
+          "dynamic": false,
+          "bodyHash": "3c723d270589fc06",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "cert filter > failed and loading rows never match a cert filter",
+          "dynamic": false,
+          "bodyHash": "1c71c73f6ade2b88",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "cert filter > cert filtering does not change its input",
+          "dynamic": false,
+          "bodyHash": "884598224bb32a2d",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "cert filter > certTitleMatches ignores case and accents",
+          "dynamic": false,
+          "bodyHash": "507434263af28dc1",
+          "asserts": 5,
+          "markers": []
+        },
+        {
+          "name": "cert filter > a duplicate cert on one profile is counted once",
+          "dynamic": false,
+          "bodyHash": "3fe01a18155e5e9b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "totals and CSV follow the visible rows > the filters actually narrow the list (so the checks below mean something)",
+          "dynamic": false,
+          "bodyHash": "5f0f63aa2ab9bfde",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "totals and CSV follow the visible rows > filter ${JSON.stringify(f)}",
+          "dynamic": true,
+          "bodyHash": "e6dbc9a83f25310a",
+          "asserts": 7,
+          "markers": []
+        },
+        {
+          "name": "Leader, BU and email from an uploaded list > filterRows by leader and bu",
+          "dynamic": false,
+          "bodyHash": "aba3626989a600e9",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "Leader, BU and email from an uploaded list > filterOptions can list Leader and BU choices",
+          "dynamic": false,
+          "bodyHash": "f0b72c793f062ff1",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "Leader, BU and email from an uploaded list > sort by ${key} ${dir}",
+          "dynamic": true,
+          "bodyHash": "c661122e05778332",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "Leader, BU and email from an uploaded list > sorting by name uses the file Name when Trailhead has none",
+          "dynamic": false,
+          "bodyHash": "fe8ff641ce150416",
+          "asserts": 1,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "sortRows > default order is most certifications first, like before",
+        "sortRows > missing or unknown sort falls back to the default",
+        "sortRows > total asc",
+        "sortRows > active desc",
+        "sortRows > active asc",
+        "sortRows > name asc",
+        "sortRows > name desc",
+        "sortRows > employer asc",
+        "sortRows > employer desc",
+        "sortRows > role asc",
+        "sortRows > role desc",
+        "sortRows > relationship asc",
+        "sortRows > relationship desc",
+        "sortRows > error rows and loading rows stay at the bottom for every column and direction",
+        "sortRows > text sorts ignore case and accents",
+        "sortRows > numbers inside text sort in natural order",
+        "sortRows > does not change the input",
+        "sorting by Agentblazer status > agentblazer is a sort key",
+        "sorting by Agentblazer status > descending: highest level first, newest first within a level, no status last",
+        "sorting by Agentblazer status > ascending: lowest level first, older first within a level, no status still last",
+        "filterRows > no filters keeps every row in order",
+        "filterRows > search \"lovelace\"",
+        "filterRows > search \"dave\"",
+        "filterRows > search \"acme\"",
+        "filterRows > search \"architect\"",
+        "filterRows > search \"customer\"",
+        "filterRows > search \"CGI\"",
+        "filterRows > search \"emile\"",
+        "filterRows > search \"ÉMILE\"",
+        "filterRows > search \"ada developer\"",
+        "filterRows > search \"ada consultant\"",
+        "filterRows > search \"partner\"",
+        "filterRows > search \"ghost\"",
+        "filterRows > search \"wait\"",
+        "filterRows > dropdowns match the exact value",
+        "filterRows > \"(not set)\" matches blank values, including error and loading rows",
+        "filterRows > a dropdown value hides error and loading rows",
+        "filterRows > all filters must match",
+        "filterRows > does not change the input",
+        "filterOptions > distinct values sorted A to Z with counts, and whether any are blank",
+        "filterOptions > loading rows are ignored",
+        "filterOptions > values differing only by spelling stay separate",
+        "filterOptions > no rows",
+        "cert filter > any: people holding at least one chosen cert; all: every chosen cert",
+        "cert filter > no certs chosen keeps every row",
+        "cert filter > certOptions counts people per cert, most held first, ignoring loading and failed rows",
+        "cert filter > active only ignores expired certs in any mode",
+        "cert filter > active only needs every chosen cert active in all mode",
+        "cert filter > certOptions counts only active holders when active only is on",
+        "cert filter > all mode with one cert matches any mode",
+        "cert filter > a cert nobody holds returns no rows",
+        "cert filter > cert filter combines with a dropdown and with text search",
+        "cert filter > failed and loading rows never match a cert filter",
+        "cert filter > cert filtering does not change its input",
+        "cert filter > certTitleMatches ignores case and accents",
+        "cert filter > a duplicate cert on one profile is counted once",
+        "totals and CSV follow the visible rows > the filters actually narrow the list (so the checks below mean something)",
+        "totals and CSV follow the visible rows > filter {}",
+        "totals and CSV follow the visible rows > filter {\"relationship\":\"Partner\"}",
+        "totals and CSV follow the visible rows > filter {\"text\":\"cgi\"}",
+        "totals and CSV follow the visible rows > filter {\"role\":\"Developer\",\"relationship\":\"Partner\"}",
+        "totals and CSV follow the visible rows > filter {\"employer\":\"__not_set__\"}",
+        "totals and CSV follow the visible rows > filter {\"text\":\"p1\"}",
+        "Leader, BU and email from an uploaded list > filterRows by leader and bu",
+        "Leader, BU and email from an uploaded list > filterOptions can list Leader and BU choices",
+        "Leader, BU and email from an uploaded list > sort by leader asc",
+        "Leader, BU and email from an uploaded list > sort by leader desc",
+        "Leader, BU and email from an uploaded list > sort by bu asc",
+        "Leader, BU and email from an uploaded list > sort by bu desc",
+        "Leader, BU and email from an uploaded list > sort by email asc",
+        "Leader, BU and email from an uploaded list > sort by email desc",
+        "Leader, BU and email from an uploaded list > sorting by name uses the file Name when Trailhead has none"
+      ]
+    },
+    "test/totals.test.js": {
+      "imports": [
+        "../public/core.js:certCounts",
+        "../public/core.js:parseCsv",
+        "../public/core.js:summarize",
+        "../public/core.js:toCsv",
+        "node:assert/strict:default",
+        "node:test:describe",
+        "node:test:test"
+      ],
+      "preambleHash": "c4c5d1c82b498e1a",
+      "tests": [
+        {
+          "name": "certCounts (one person) > Maintenance Due and Retired certifications count as active",
+          "dynamic": false,
+          "bodyHash": "34645d856db4d612",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certCounts (one person) > expired certifications count toward the total but not active",
+          "dynamic": false,
+          "bodyHash": "b032971f5027316a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certCounts (one person) > a profile with no certifications counts zero",
+          "dynamic": false,
+          "bodyHash": "f1462d33f130ecfe",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certCounts (one person) > error and pending rows have no counts",
+          "dynamic": false,
+          "bodyHash": "23f0c992a5b3d777",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > no rows",
+          "dynamic": false,
+          "bodyHash": "a5b959c3bba5e168",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > mixed rows: errors and pending rows are listed but add nothing",
+          "dynamic": false,
+          "bodyHash": "b2e89c3a2dd3785f",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > a profile with no certifications still counts as found",
+          "dynamic": false,
+          "bodyHash": "cf293eab86f6e7a6",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > after Stop, totals cover only the finished rows",
+          "dynamic": false,
+          "bodyHash": "48dbfd1ea9603242",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > totals equal the sum of the per-person counts",
+          "dynamic": false,
+          "bodyHash": "37f00b837dfb61d4",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > totals match the TotalCerts and ActiveCerts columns of the CSV",
+          "dynamic": false,
+          "bodyHash": "073ad9f3fd7c298d",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "summarize (totals line) > each CSV row has the same counts as certCounts",
+          "dynamic": false,
+          "bodyHash": "90e46951ebd4acdb",
+          "asserts": 4,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "certCounts (one person) > Maintenance Due and Retired certifications count as active",
+        "certCounts (one person) > expired certifications count toward the total but not active",
+        "certCounts (one person) > a profile with no certifications counts zero",
+        "certCounts (one person) > error and pending rows have no counts",
+        "summarize (totals line) > no rows",
+        "summarize (totals line) > mixed rows: errors and pending rows are listed but add nothing",
+        "summarize (totals line) > a profile with no certifications still counts as found",
+        "summarize (totals line) > after Stop, totals cover only the finished rows",
+        "summarize (totals line) > totals equal the sum of the per-person counts",
+        "summarize (totals line) > totals match the TotalCerts and ActiveCerts columns of the CSV",
+        "summarize (totals line) > each CSV row has the same counts as certCounts"
+      ]
+    },
+    "test/worker.test.js": {
+      "imports": [
+        "../src/index.js:default",
+        "../src/index.js:latestAgentblazer",
+        "../src/index.js:lookup",
+        "node:assert/strict:default",
+        "node:test:afterEach",
+        "node:test:describe",
+        "node:test:mock",
+        "node:test:test"
+      ],
+      "preambleHash": "261960cf5aadd747",
+      "tests": [
+        {
+          "name": "certifications lookup > returns the profile with its certifications and page fields",
+          "dynamic": false,
+          "bodyHash": "f699c612f5845bbe",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > sends the handle to the API and requests that handle's profile page",
+          "dynamic": false,
+          "bodyHash": "c76dc54710329249",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > network failure",
+          "dynamic": false,
+          "bodyHash": "f9fee73c267d6985",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > gives up after exactly 15 seconds when Trailhead never answers",
+          "dynamic": false,
+          "bodyHash": "caf64a987b79490c",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > HTTP ${status}",
+          "dynamic": true,
+          "bodyHash": "0a6c97594cce7660",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > reply that is not JSON",
+          "dynamic": false,
+          "bodyHash": "8002ceaad27a7855",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > handle not found",
+          "dynamic": false,
+          "bodyHash": "79e3d2e811deb5a4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > ${label}",
+          "dynamic": true,
+          "bodyHash": "c3967e90e3430734",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > error message from Trailhead is passed on",
+          "dynamic": false,
+          "bodyHash": "926b3bed63ad28f0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > ${label} #2",
+          "dynamic": true,
+          "bodyHash": "5c40f727e869ec87",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > ${label} means zero certifications",
+          "dynamic": true,
+          "bodyHash": "92ead6047a465ff8",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > skips null entries and names untitled certifications",
+          "dynamic": false,
+          "bodyHash": "9e29aa10f1825bae",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certifications lookup > only status.expired === true marks a certification expired",
+          "dynamic": false,
+          "bodyHash": "ab1fbfa23b915579",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > ${label}: certifications still returned, page fields blank",
+          "dynamic": true,
+          "bodyHash": "c07cf2155eb18e3b",
+          "asserts": 0,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > gives up on the page after exactly 15 seconds, keeping the certifications",
+          "dynamic": false,
+          "bodyHash": "05e660b866d72547",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > reads values containing braces and escaped quotes",
+          "dynamic": false,
+          "bodyHash": "362c205483b12ed7",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > values that are not text are treated as blank",
+          "dynamic": false,
+          "bodyHash": "6d31d6cdc88da83e",
+          "asserts": 0,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > blank and padded values are trimmed",
+          "dynamic": false,
+          "bodyHash": "835701f4b333a490",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > employer from the profile page wins over the API value",
+          "dynamic": false,
+          "bodyHash": "f88dc0220d8378ae",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "profile page lookup > no employer anywhere is null",
+          "dynamic": false,
+          "bodyHash": "c537c70167cd42d4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "request handler > valid handle returns 200 JSON",
+          "dynamic": false,
+          "bodyHash": "903020db9fce31ec",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "request handler > ${label} is rejected with 400",
+          "dynamic": true,
+          "bodyHash": "09cd3c34725e72e1",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "request handler > 80-character handle is accepted",
+          "dynamic": false,
+          "bodyHash": "473bd0993bf1dccb",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "request handler > POST is rejected with 405",
+          "dynamic": false,
+          "bodyHash": "07b8a0230502de6f",
+          "asserts": 0,
+          "markers": []
+        },
+        {
+          "name": "request handler > unexpected failure inside the lookup returns 500 JSON, not an error page",
+          "dynamic": false,
+          "bodyHash": "905eda3d4e71d889",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "request handler > unknown path returns 404",
+          "dynamic": false,
+          "bodyHash": "6cc950964569b739",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > picks the most recently earned level, ignoring one in progress",
+          "dynamic": false,
+          "bodyHash": "8b6057868b425147",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > an earned level from an older edition beats newer levels still in progress",
+          "dynamic": false,
+          "bodyHash": "d986f809b879300f",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > no earned level gives null",
+          "dynamic": false,
+          "bodyHash": "739cd6c4a4ac35be",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > a tie on the earned date goes to the higher level",
+          "dynamic": false,
+          "bodyHash": "ebc7f9476f01ef36",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > skips entries without a title or a real earned date",
+          "dynamic": false,
+          "bodyHash": "aa253be86096a64a",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "latestAgentblazer > a value that is not a list gives null",
+          "dynamic": false,
+          "bodyHash": "e8fd039c84584c10",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "Agentblazer status in the lookup > adds the latest earned level to the result",
+          "dynamic": false,
+          "bodyHash": "903a8ca827eb0593",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "Agentblazer status in the lookup > no earned level comes back as null",
+          "dynamic": false,
+          "bodyHash": "db6a58d2c4370e77",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "Agentblazer status in the lookup > ${label} leaves the certifications intact and the status out",
+          "dynamic": true,
+          "bodyHash": "2164fc6023a18ec6",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "Agentblazer status in the lookup > gives up on the Agentblazer status after 15 seconds and still returns the certifications",
+          "dynamic": false,
+          "bodyHash": "4f83e047ac82cb47",
+          "asserts": 2,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "certifications lookup > returns the profile with its certifications and page fields",
+        "certifications lookup > sends the handle to the API and requests that handle's profile page",
+        "certifications lookup > network failure",
+        "certifications lookup > gives up after exactly 15 seconds when Trailhead never answers",
+        "certifications lookup > HTTP 400",
+        "certifications lookup > HTTP 429",
+        "certifications lookup > HTTP 500",
+        "certifications lookup > HTTP 503",
+        "certifications lookup > reply that is not JSON",
+        "certifications lookup > handle not found",
+        "certifications lookup > null error entry",
+        "certifications lookup > error with no message",
+        "certifications lookup > message that is not text",
+        "certifications lookup > error message from Trailhead is passed on",
+        "certifications lookup > null profile",
+        "certifications lookup > private profile",
+        "certifications lookup > no credential means zero certifications",
+        "certifications lookup > null certifications means zero certifications",
+        "certifications lookup > certifications not a list means zero certifications",
+        "certifications lookup > skips null entries and names untitled certifications",
+        "certifications lookup > only status.expired === true marks a certification expired",
+        "profile page lookup > network failure: certifications still returned, page fields blank",
+        "profile page lookup > HTTP 403: certifications still returned, page fields blank",
+        "profile page lookup > HTTP 500: certifications still returned, page fields blank",
+        "profile page lookup > page without embedded profile: certifications still returned, page fields blank",
+        "profile page lookup > cut-off profile object: certifications still returned, page fields blank",
+        "profile page lookup > profile object that is not valid JSON: certifications still returned, page fields blank",
+        "profile page lookup > profile that is not an object: certifications still returned, page fields blank",
+        "profile page lookup > gives up on the page after exactly 15 seconds, keeping the certifications",
+        "profile page lookup > reads values containing braces and escaped quotes",
+        "profile page lookup > values that are not text are treated as blank",
+        "profile page lookup > blank and padded values are trimmed",
+        "profile page lookup > employer from the profile page wins over the API value",
+        "profile page lookup > no employer anywhere is null",
+        "request handler > valid handle returns 200 JSON",
+        "request handler > missing handle is rejected with 400",
+        "request handler > empty handle is rejected with 400",
+        "request handler > handle with a space is rejected with 400",
+        "request handler > handle with a slash is rejected with 400",
+        "request handler > handle over 80 characters is rejected with 400",
+        "request handler > 80-character handle is accepted",
+        "request handler > POST is rejected with 405",
+        "request handler > unexpected failure inside the lookup returns 500 JSON, not an error page",
+        "request handler > unknown path returns 404",
+        "latestAgentblazer > picks the most recently earned level, ignoring one in progress",
+        "latestAgentblazer > an earned level from an older edition beats newer levels still in progress",
+        "latestAgentblazer > no earned level gives null",
+        "latestAgentblazer > a tie on the earned date goes to the higher level",
+        "latestAgentblazer > skips entries without a title or a real earned date",
+        "latestAgentblazer > a value that is not a list gives null",
+        "Agentblazer status in the lookup > adds the latest earned level to the result",
+        "Agentblazer status in the lookup > no earned level comes back as null",
+        "Agentblazer status in the lookup > network failure leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > HTTP 500 leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > not JSON leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > GraphQL errors leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > private profile leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > no trailheadStats leaves the certifications intact and the status out",
+        "Agentblazer status in the lookup > gives up on the Agentblazer status after 15 seconds and still returns the certifications"
+      ]
+    },
+    "test/xlsx.test.js": {
+      "imports": [
+        "../public/xlsx.js:readXlsx",
+        "./xlsx-build.mjs:PEOPLE",
+        "./xlsx-build.mjs:buildXlsx",
+        "./xlsx-build.mjs:zip",
+        "node:assert/strict:default",
+        "node:test:describe",
+        "node:test:test"
+      ],
+      "preambleHash": "b570943f000343e0",
+      "tests": [
+        {
+          "name": "readXlsx > reads the people table from the first sheet",
+          "dynamic": false,
+          "bodyHash": "ac53a98d04415211",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > reads stored (uncompressed) entries too",
+          "dynamic": false,
+          "bodyHash": "2b1e711fc93fe41e",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > uses the first sheet listed in the workbook, wherever its file is",
+          "dynamic": false,
+          "bodyHash": "bb21199c8abd47b6",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > fills skipped cells and rows from the cell references",
+          "dynamic": false,
+          "bodyHash": "e618e41d3e5d8191",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > reads every kind of cell as text",
+          "dynamic": false,
+          "bodyHash": "05b2514212c14a99",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > a file that is not an .xlsx workbook is rejected with a readable message",
+          "dynamic": false,
+          "bodyHash": "f7610b1e979bd2f4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > a zip without a readable sheet is rejected",
+          "dynamic": false,
+          "bodyHash": "9e02b02643339ed2",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > refuses files over 10 MB and parts that inflate past 50 MB",
+          "dynamic": false,
+          "bodyHash": "c267c51ef8e00dab",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "readXlsx > accepts an ArrayBuffer",
+          "dynamic": false,
+          "bodyHash": "5a5b0d0b468e2dbb",
+          "asserts": 1,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "readXlsx > reads the people table from the first sheet",
+        "readXlsx > reads stored (uncompressed) entries too",
+        "readXlsx > uses the first sheet listed in the workbook, wherever its file is",
+        "readXlsx > fills skipped cells and rows from the cell references",
+        "readXlsx > reads every kind of cell as text",
+        "readXlsx > a file that is not an .xlsx workbook is rejected with a readable message",
+        "readXlsx > a zip without a readable sheet is rejected",
+        "readXlsx > refuses files over 10 MB and parts that inflate past 50 MB",
+        "readXlsx > accepts an ArrayBuffer"
+      ]
+    }
+  },
+  "fixtures": {
+    "test/fixtures/guard/events.json": "d54d1b57ef49ac23",
+    "test/fixtures/trailheadprofiles.csv": "0c828f5f5e2eb9ac"
+  }
+}

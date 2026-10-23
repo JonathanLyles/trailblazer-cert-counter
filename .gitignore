@@ -1,0 +1,18 @@
+# Dependencies and Wrangler's local state
+node_modules/
+.wrangler/
+.dev.vars
+
+# Personal settings and caches
+.claude/settings.local.json
+.claude/skills/
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.vscode/
+
+# One-off review artifact from before the repo existed
+tests-first.diff
+
+# OS clutter
+.DS_Store
+Thumbs.db
