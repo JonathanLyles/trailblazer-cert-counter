@@ -9,7 +9,9 @@ const QUERY =
 // Agentblazer status (Champion, Innovator, Legend per yearly edition), the query Trailhead's own profile page uses
 const AGENTBLAZER_QUERY =
   'query($slug:String){ profile(slug:$slug){ __typename ... on PublicProfile { trailheadStats { learnerStatusLevels { title level edition completedAt } } } } }';
-const HANDLE = /^[A-Za-z0-9._-]{1,80}$/;
+// Leading or trailing dots are refused so a handle like ".." can't change the profile page path
+const HANDLE = /^[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?$/;
+const HANDLE_MAX = 80;
 const TIMEOUT_MS = 15000;
 
 export default {
@@ -20,7 +22,7 @@ export default {
         return json({ error: 'Use GET /api/profile?handle=<handle>' }, 405);
       }
       const handle = (url.searchParams.get('handle') || '').trim();
-      if (!HANDLE.test(handle)) {
+      if (handle.length > HANDLE_MAX || !HANDLE.test(handle)) {
         return json({ handle, error: 'Not a valid Trailhead handle' }, 400);
       }
       try {

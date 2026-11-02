@@ -315,9 +315,17 @@ export function certTitleMatches(title, query) {
   return fold(query || "").split(/\s+/).filter(Boolean).every((w) => t.includes(w));
 }
 
+// Semicolons are quoted too: Excel in some locales (and parseCsv) treat them as separators.
+// Text starting with = + - @ tab or CR is prefixed with ' so a spreadsheet won't run it as a formula;
+// numbers are left alone.
+function csvCell(v) {
+  let s = v == null ? "" : String(v);
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
 export function toCsv(rows, today = new Date()) {
-  // Semicolons are quoted too: Excel in some locales (and parseCsv) treat them as separators
-  const esc = (v) => { const s = v == null ? "" : String(v); return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const esc = csvCell;
   // Leader, BU and Email only when the uploaded list brought them, so other exports are unchanged
   const list = rows.some((r) => !r.pending && LIST_FIELDS.some((f) => r[f]));
   const lines = [["Handle", "Name", ...(list ? ["LDR", "BU", "Email"] : []), "Employer", "Role", "RelationshipToSalesforce", "TotalCerts", "ActiveCerts", "AgentblazerStatus", "Certs", "Error"].join(",")];
@@ -386,7 +394,7 @@ export function earnedText(dateStr, today = new Date()) {
 
 // The recent certs list as CSV: LDR and BU only when some entry has them
 export function recentCsv(list) {
-  const esc = (v) => { const s = v == null ? "" : String(v); return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const esc = csvCell;
   const team = list.some((e) => e.leader || e.bu);
   const lines = [["Handle", "Name", ...(team ? ["LDR", "BU"] : []), "Certification", "DateEarned", "Status"].join(",")];
   for (const e of list) lines.push([e.handle, e.name, ...(team ? [e.leader, e.bu] : []), e.title, e.dateCompleted, e.status].map(esc).join(","));

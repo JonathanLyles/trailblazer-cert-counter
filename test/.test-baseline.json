@@ -832,6 +832,13 @@
           "markers": []
         },
         {
+          "name": "CSV export > text that a spreadsheet would run as a formula is prefixed with an apostrophe",
+          "dynamic": false,
+          "bodyHash": "4fb48046e2d715a3",
+          "asserts": 1,
+          "markers": []
+        },
+        {
           "name": "CSV export > error rows keep the message and leave counts blank",
           "dynamic": false,
           "bodyHash": "92a2676343ce6b2b",
@@ -1157,6 +1164,7 @@
         "activeCount > error rows count zero",
         "CSV export > header and a normal row",
         "CSV export > commas, quotes and line breaks are escaped",
+        "CSV export > text that a spreadsheet would run as a formula is prefixed with an apostrophe",
         "CSV export > error rows keep the message and leave counts blank",
         "CSV export > Agentblazer status has its own column",
         "CSV export > pending rows are left out",
@@ -1698,7 +1706,7 @@
         "node:test:mock",
         "node:test:test"
       ],
-      "preambleHash": "261960cf5aadd747",
+      "preambleHash": "9024aafec3ace02e",
       "tests": [
         {
           "name": "certifications lookup > returns the profile with its certifications and page fields",
@@ -1994,6 +2002,8 @@
         "request handler > handle with a space is rejected with 400",
         "request handler > handle with a slash is rejected with 400",
         "request handler > handle over 80 characters is rejected with 400",
+        "request handler > dots-only handle is rejected with 400",
+        "request handler > handle ending in a dot is rejected with 400",
         "request handler > 80-character handle is accepted",
         "request handler > POST is rejected with 405",
         "request handler > unexpected failure inside the lookup returns 500 JSON, not an error page",

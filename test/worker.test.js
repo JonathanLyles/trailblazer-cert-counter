@@ -302,6 +302,8 @@ describe('request handler', () => {
     ['handle with a space', '?handle=a%20b'],
     ['handle with a slash', '?handle=a%2Fb'],
     ['handle over 80 characters', '?handle=' + 'a'.repeat(81)],
+    ['dots-only handle', '?handle=..'],
+    ['handle ending in a dot', '?handle=ada.'],
   ]) {
     test(`${label} is rejected with 400`, async () => {
       stubFetch({ api: () => { throw new Error('should not be called'); }, page: () => { throw new Error('should not be called'); } });

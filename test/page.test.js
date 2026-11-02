@@ -232,6 +232,11 @@ describe('CSV export', () => {
     assert.equal(csv.split('\r\n')[1], 'ada,"Smith, ""Jr""\nII",,,,0,0,,,');
   });
 
+  test('text that a spreadsheet would run as a formula is prefixed with an apostrophe', () => {
+    const csv = toCsv([{ handle: 'ada', name: '=HYPERLINK("http://x/")', employer: '+1', role: '@SUM(A1)', relationship: '-2', certs: [] }]);
+    assert.equal(csv.split('\r\n')[1], `ada,"'=HYPERLINK(""http://x/"")",'+1,'@SUM(A1),'-2,0,0,,,`);
+  });
+
   test('error rows keep the message and leave counts blank', () => {
     assert.equal(toCsv([{ handle: 'ada', error: 'No profile with this handle' }]).split('\r\n')[1], 'ada,,,,,,,,,No profile with this handle');
   });
