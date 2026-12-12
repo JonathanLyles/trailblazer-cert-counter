@@ -428,3 +428,80 @@ export function hiddenColumns(saved) {
   if (!Array.isArray(list)) return [];
   return [...LIST_COLUMNS, ...COLUMNS].map((c) => c.key).filter((k) => list.includes(k));
 }
+
+// Saved list (issue #1). The last uploaded list is kept in this browser's localStorage, which
+// only stores text: the page saves JSON.stringify(record) and reads it back with readSavedList.
+// These helpers never touch storage themselves, so the page decides when to save and handles errors.
+export const MAX_HANDLES = 500;  // the most people one list may check, from an upload or by adding
+export const SAVED_LIST_KEY = "savedList";
+const SAVED_FIELDS = ["name", ...LIST_FIELDS];
+
+// One person as saved: a valid handle plus any of name/leader/bu/email that are non-empty text
+function savedPerson(p) {
+  if (!p || typeof p !== "object") return null;
+  const handle = normalizeHandle(typeof p.handle === "string" ? p.handle : "");
+  if (!handle) return null;
+  const out = { handle };
+  for (const f of SAVED_FIELDS) if (typeof p[f] === "string" && p[f].trim()) out[f] = p[f].trim();
+  return out;
+}
+
+// Clean people in order, dropping bad entries and repeated handles (ignoring case)
+function savedPeople(list) {
+  const seen = new Set();
+  const out = [];
+  for (const p of list) {
+    const person = savedPerson(p);
+    if (!person || seen.has(person.handle.toLowerCase())) continue;
+    seen.add(person.handle.toLowerCase());
+    out.push(person);
+  }
+  return out;
+}
+
+const dayString = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// What gets saved after an upload: the file name, the day, and each person's handle and list fields
+export function savedListRecord(people, fileName, today = new Date()) {
+  return { v: 1, fileName: String(fileName || "saved list"), savedOn: dayString(today), people: savedPeople(people || []) };
+}
+
+// The saved text read back as a record, or null. Storage can hold anything (an older version,
+// a hand edit), so nothing is trusted and this never throws.
+export function readSavedList(saved) {
+  let r;
+  try { r = JSON.parse(saved); } catch { return null; }
+  if (!r || typeof r !== "object" || r.v !== 1 || !Array.isArray(r.people)) return null;
+  const people = savedPeople(r.people);
+  if (!people.length) return null;
+  return {
+    v: 1,
+    fileName: typeof r.fileName === "string" && r.fileName.trim() ? r.fileName : "saved list",
+    savedOn: typeof r.savedOn === "string" ? r.savedOn : "",
+    people,
+  };
+}
+
+// The panel's summary line: "team.csv · 10 people · saved Dec 12, 2026"
+export function savedListText(record) {
+  const n = record.people.length;
+  const when = formatDate(record.savedOn);
+  return [record.fileName, n + (n === 1 ? " person" : " people"), when && "saved " + when].filter(Boolean).join(" · ");
+}
+
+// Add one person. Returns { record } (a new record; the one passed in is left as it was)
+// or { error: "invalid" | "duplicate" | "full" } for the page to explain.
+export function addToSavedList(record, person, max = MAX_HANDLES) {
+  const p = savedPerson(person);
+  if (!p) return { error: "invalid" };
+  if (record.people.some((q) => q.handle.toLowerCase() === p.handle.toLowerCase())) return { error: "duplicate" };
+  if (record.people.length >= max) return { error: "full" };
+  return { record: { ...record, people: [...record.people, p] } };
+}
+
+// Remove one person by handle, ignoring case. Returns a new record, or null when nobody is left.
+export function removeFromSavedList(record, handle) {
+  const h = String(handle || "").toLowerCase();
+  const people = record.people.filter((p) => p.handle.toLowerCase() !== h);
+  return people.length ? { ...record, people } : null;
+}

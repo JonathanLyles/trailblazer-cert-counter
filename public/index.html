@@ -117,6 +117,22 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 .status.error { color: var(--bad); }
+/* Saved list (issue #1): shown under the drop zone when this browser has a list from an earlier upload */
+.saved { display: grid; gap: 10px; min-width: 0; }
+.saved-text { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.saved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-editor { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); }
+.saved-people { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.saved-people li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.saved-people li:last-child { border-bottom: 0; }
+.saved-people .who { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.saved-people .who b { font: 500 14px/1.4 var(--font-mono); }
+.saved-people .who span { color: var(--muted); }
+.saved-people button { padding: 6px 10px; font-size: 13px; flex: none; }
+.saved-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-add input { flex: 1 1 140px; min-width: 0; }
+.saved-msg { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.saved-msg.error { color: var(--bad); }
 .progress { display: grid; gap: 6px; }
 .bar { height: 6px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
 .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
@@ -289,6 +305,27 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
         <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Upload an Excel or CSV file of Trailhead handles">
         <span id="dropText">Drop an Excel (.xlsx) or CSV file here, or <b>click to choose</b>. A column named <b>handle</b> or <b>profileId</b> is used if there is one; otherwise the first column. LDR (or Leader), BU and email columns are added to the results.</span>
       </div>
+      <!-- The last uploaded list, kept in this browser (issue #1). Nothing here is looked up until the button is pressed. -->
+      <div class="saved" id="savedList" hidden>
+        <p class="saved-text" id="savedListText"></p>
+        <div class="saved-actions">
+          <button class="primary" type="button" id="savedLookup">Look up saved list</button>
+          <button type="button" id="savedEdit" aria-expanded="false" aria-controls="savedEditor">Edit list</button>
+          <button type="button" id="savedForget">Forget saved list</button>
+        </div>
+        <!-- A fieldset, so disabling it during a run also disables the Remove buttons drawn inside it -->
+        <fieldset class="saved-editor" id="savedEditor" aria-label="Edit the saved list" hidden>
+          <ul class="saved-people" id="savedPeople" aria-label="People on the saved list"></ul>
+          <form class="saved-add" id="savedAddForm">
+            <input type="text" id="savedAddHandle" aria-label="Handle or profile link to add" placeholder="handle or profile link" autocomplete="off" spellcheck="false">
+            <input type="text" id="savedAddLeader" aria-label="LDR (optional)" placeholder="LDR (optional)" autocomplete="off">
+            <input type="text" id="savedAddBU" aria-label="BU (optional)" placeholder="BU (optional)" autocomplete="off">
+            <input type="text" id="savedAddEmail" aria-label="Email (optional)" placeholder="Email (optional)" autocomplete="off" inputmode="email" spellcheck="false">
+            <button type="submit">Add</button>
+          </form>
+          <p class="saved-msg" id="savedAddMsg" role="status"></p>
+        </fieldset>
+      </div>
     </section>
   </div>
 
@@ -392,12 +429,12 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     certStatus, isExpired, daysUntil, formatDate, nextMaintenance, dueText, DUE_SOON_DAYS,
     THEME_KEY, currentTheme, otherTheme, agentblazerText, COLUMNS, COLUMNS_KEY, hiddenColumns,
     parseCsv, peopleFromTable, LEGEND, csvLegend, LIST_FIELDS, recentCerts, pageOf, earnedText, recentCsv, LIST_COLUMNS, LIST_FILTER_FIELDS, listFieldsPresent, displayName,
+    MAX_HANDLES, SAVED_LIST_KEY, savedListRecord, readSavedList, savedListText, addToSavedList, removeFromSavedList,
   } from "./core.js";
   import { readXlsx } from "./xlsx.js";
   // Each row's cells, left to right, by column key (Trailblazer is "name" and can't be hidden)
   const CELL_COLS = ["name", ...LIST_COLUMNS.map((c) => c.key), ...COLUMNS.map((c) => c.key)];
 
-  const MAX_HANDLES = 500;
   const CONCURRENCY = 4;
   const $ = (id) => document.getElementById(id);
   const SELECTS = { employer: "filterEmployer", role: "filterRole", relationship: "filterRelationship", leader: "filterLeader", bu: "filterBU" };
@@ -470,6 +507,8 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     $("copyCsv").disabled = busy || !any;
     $("downloadCsv").disabled = busy || !any;
     $("viewToggle").disabled = busy || !any;
+    // The saved list can't be looked up, edited or forgotten mid-run (the fieldset covers the whole editor)
+    for (const id of ["savedLookup", "savedEdit", "savedForget", "savedEditor"]) $(id).disabled = busy;
   }
 
   function setStatus(text, isError) {
@@ -778,12 +817,103 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
       let note = "";
       if (list.length > MAX_HANDLES) { people = list.slice(0, MAX_HANDLES); note = " Only the first " + MAX_HANDLES + " were checked."; }
       if (skipped) note += " Skipped " + skipped + " blank or unreadable entr" + (skipped === 1 ? "y" : "ies") + ".";
+      // Remember exactly the people being checked, replacing any earlier list
+      if (!saveList(savedListRecord(people, file.name))) note += " This list couldn't be saved in this browser, so you'll need to upload it next time.";
       $("dropText").textContent = "Loaded " + file.name + ". Drop another file to check a new list.";
       run(people, file.name).then(() => { if (note) setStatus($("status").textContent + note); });
     };
     reader.onerror = () => setStatus("Could not read " + file.name + ". Save it as .xlsx or CSV and try again.", true);
     if (excel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
   }
+
+  // Saved list (issue #1). localStorage only holds text, so the record is saved as JSON and read back
+  // through readSavedList, which trusts nothing. Storage can be blocked or full, so every call is in
+  // try/catch: the page keeps working for this visit either way.
+  let savedList = null;
+  try { savedList = readSavedList(localStorage.getItem(SAVED_LIST_KEY)); } catch {}
+
+  // Saves the list (null forgets it) and redraws the panel. Returns false if the browser wouldn't store it.
+  function saveList(record) {
+    savedList = record;
+    let stored = true;
+    try {
+      if (record) localStorage.setItem(SAVED_LIST_KEY, JSON.stringify(record));
+      else localStorage.removeItem(SAVED_LIST_KEY);
+    } catch { stored = false; }
+    showSavedList();
+    return stored;
+  }
+
+  function showSavedList() {
+    $("savedList").hidden = !savedList;
+    if (!savedList) { closeEditor(); return; }
+    $("savedListText").textContent = savedListText(savedList);
+    $("savedPeople").replaceChildren(...savedList.people.map((p) => {
+      const li = document.createElement("li");
+      const who = document.createElement("span"); who.className = "who";
+      const handle = document.createElement("b"); handle.textContent = p.handle;
+      who.append(handle);
+      const extra = [p.name, p.leader, p.bu, p.email].filter(Boolean).join(" · ");
+      if (extra) { const s = document.createElement("span"); s.textContent = " " + extra; who.append(s); }
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.textContent = "Remove"; remove.dataset.handle = p.handle;
+      remove.setAttribute("aria-label", "Remove " + p.handle + " from the saved list");
+      li.append(who, remove);
+      return li;
+    }));
+  }
+
+  function editorMessage(text, isError) {
+    const m = $("savedAddMsg"); m.textContent = text || ""; m.className = "saved-msg" + (isError ? " error" : "");
+  }
+  function closeEditor() {
+    $("savedEditor").hidden = true;
+    $("savedEdit").setAttribute("aria-expanded", "false");
+    editorMessage("");
+  }
+
+  $("savedLookup").addEventListener("click", () => { if (savedList) run(savedList.people, savedList.fileName); });
+  $("savedForget").addEventListener("click", () => { saveList(null); setStatus("Forgot the saved list."); });
+  $("savedEdit").addEventListener("click", () => {
+    if (!$("savedEditor").hidden) { closeEditor(); return; }
+    $("savedEditor").hidden = false;
+    $("savedEdit").setAttribute("aria-expanded", "true");
+    $("savedAddHandle").focus();
+  });
+
+  // Adding saves straight away and looks nothing up; the person is checked on the next "Look up saved list"
+  const ADD_FIELDS = ["savedAddHandle", "savedAddLeader", "savedAddBU", "savedAddEmail"];
+  const ADD_ERRORS = {
+    invalid: () => "That isn't a valid handle. Use letters, numbers, dots, dashes or underscores, or paste the profile link.",
+    duplicate: (h) => h + " is already on the list.",
+    full: () => "The list already has " + MAX_HANDLES + " people.",
+  };
+  $("savedAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!savedList) return;
+    const raw = $("savedAddHandle").value;
+    const { record, error } = addToSavedList(savedList, {
+      handle: raw, leader: $("savedAddLeader").value, bu: $("savedAddBU").value, email: $("savedAddEmail").value,
+    });
+    if (error) { editorMessage(ADD_ERRORS[error](normalizeHandle(raw) || raw.trim()), true); return; }
+    const added = record.people[record.people.length - 1].handle;
+    const stored = saveList(record);
+    for (const id of ADD_FIELDS) $(id).value = "";
+    editorMessage(stored ? "Added " + added + "." : "This change couldn't be saved in this browser.", !stored);
+    $("savedAddHandle").focus();
+  });
+
+  // One handler for every Remove button, reading the handle from the button that was clicked
+  $("savedPeople").addEventListener("click", (e) => {
+    const button = e.target.closest("button[data-handle]");
+    if (!button || !savedList) return;
+    const next = removeFromSavedList(savedList, button.dataset.handle);
+    const stored = saveList(next);
+    if (!next) { setStatus("Removed the last person, so there's no saved list now."); return; }
+    editorMessage(stored ? "Removed " + button.dataset.handle + "." : "This change couldn't be saved in this browser.", !stored);
+    $("savedAddHandle").focus();  // the clicked button is gone, so keep focus in the editor
+  });
+  showSavedList();
 
   $("stopBtn").addEventListener("click", () => {
     runId++;
