@@ -527,3 +527,148 @@ describe('theme', () => {
     assert.equal(otherTheme('dark'), 'light');
   });
 });
+
+// Issue #1: the last uploaded list is remembered in this browser, and can be edited and forgotten.
+// The helpers are pure, so the page's localStorage code only has to save and load strings.
+describe('saved list', () => {
+  const DAY = new Date(2026, 11, 12);  // a fixed "today", so the saved date is predictable
+  const TEAM = [
+    { handle: 'ada', name: 'Ada Lovelace', leader: 'Lee', bu: 'Data & AI', email: 'ada@example.com' },
+    { handle: 'grace', name: null, leader: 'Kim', bu: 'Cloud', email: null },
+  ];
+  const saved = (people = TEAM) => core.savedListRecord(people, 'team.csv', DAY);
+
+  // U1. The page and these tests agree on where the list is kept
+  test('the list is saved under the "savedList" key', () => {
+    assert.equal(core.SAVED_LIST_KEY, 'savedList');
+  });
+
+  // U2. Everything needed to show the list and look it up again later
+  test('a saved record keeps each person\'s handle, name, LDR, BU and email, the file name and the date', () => {
+    assert.deepEqual(saved(), {
+      v: 1, fileName: 'team.csv', savedOn: '2026-12-12',
+      people: [
+        { handle: 'ada', name: 'Ada Lovelace', leader: 'Lee', bu: 'Data & AI', email: 'ada@example.com' },
+        { handle: 'grace', leader: 'Kim', bu: 'Cloud' },
+      ],
+    });
+  });
+
+  // U3. Empty fields are left out to save space, and nothing but the five list fields is kept
+  test('a saved record leaves out empty fields and anything that isn\'t a list field', () => {
+    const rec = saved([{ handle: 'ada', name: '', leader: null, bu: 'Data', email: undefined, certs: [1], secret: 'x' }]);
+    assert.deepEqual(rec.people, [{ handle: 'ada', bu: 'Data' }]);
+  });
+
+  // U4. What goes into storage comes back out the same
+  test('a saved record read back from storage is unchanged', () => {
+    assert.deepEqual(core.readSavedList(JSON.stringify(saved())), saved());
+  });
+
+  // U5. Storage can hold anything (an older version, a hand edit, another app's data): none of it may break the page
+  const ok = { v: 1, fileName: 'team.csv', savedOn: '2026-12-12' };
+  for (const bad of [
+    null, undefined, '', '[', '42', '"team"', '[]', '{}',
+    JSON.stringify({ ...ok, v: 2, people: [{ handle: 'ada' }] }),
+    JSON.stringify({ ...ok }),
+    JSON.stringify({ ...ok, people: 'ada' }),
+    JSON.stringify({ ...ok, people: [] }),
+    JSON.stringify({ ...ok, people: [{ handle: 'not valid!' }, { name: 'No Handle' }, null, 'ada'] }),
+  ]) {
+    test(`a stored value of ${JSON.stringify(bad)} means no saved list`, () => {
+      assert.equal(core.readSavedList(bad), null);
+    });
+  }
+
+  // U6. Bad entries are dropped one by one, so one broken row doesn't lose the whole list
+  test('reading drops invalid and repeated handles and keeps the rest in order', () => {
+    const stored = JSON.stringify({ ...ok, people: [
+      { handle: 'ada' }, { handle: 'not valid!' }, { handle: 'ADA' }, null, { name: 'No Handle' }, { handle: 'grace' },
+    ] });
+    assert.deepEqual(core.readSavedList(stored).people, [{ handle: 'ada' }, { handle: 'grace' }]);
+  });
+
+  // U7. Only text is trusted as a field value
+  test('reading ignores field values that aren\'t text', () => {
+    const stored = JSON.stringify({ ...ok, people: [{ handle: 'ada', name: 7, leader: 5, bu: 'Data', email: { a: 1 } }] });
+    assert.deepEqual(core.readSavedList(stored).people, [{ handle: 'ada', bu: 'Data' }]);
+  });
+
+  // U8. The summary line in the saved-list panel
+  test('the summary names the file, counts the people and gives the date saved', () => {
+    assert.equal(core.savedListText(saved()), 'team.csv · 2 people · saved Dec 12, 2026');
+    assert.equal(core.savedListText(saved(TEAM.slice(0, 1))), 'team.csv · 1 person · saved Dec 12, 2026');
+  });
+
+  // U9. Browsers allow about 5 MB per site; the biggest list an upload can make stays far below that
+  test('a full 500-person list with every field filled is small enough to save', () => {
+    const many = Array.from({ length: core.MAX_HANDLES }, (_, i) => ({
+      handle: 'trailblazer-handle-' + i, name: 'Firstname Lastname ' + i, leader: 'Leader Name', bu: 'Business Unit Name', email: `person.${i}@example.com`,
+    }));
+    const text = JSON.stringify(saved(many));
+    assert.ok(text.length < 200_000, `${text.length} characters`);
+    assert.equal(core.readSavedList(text).people.length, 500);
+  });
+
+  // U10. Adding someone puts them at the end, with their list fields
+  test('adding a person appends them with their LDR, BU and email', () => {
+    const { record, error } = core.addToSavedList(saved(), { handle: 'linus', leader: 'Lee', bu: 'Ops', email: 'linus@example.com' });
+    assert.equal(error, undefined);
+    assert.equal(record.fileName, 'team.csv');
+    assert.deepEqual(record.people.map((p) => p.handle), ['ada', 'grace', 'linus']);
+    assert.deepEqual(record.people[2], { handle: 'linus', leader: 'Lee', bu: 'Ops', email: 'linus@example.com' });
+  });
+
+  // U11. The add box accepts the same things the search box does, like a pasted profile link
+  test('adding cleans the handle the same way uploads do', () => {
+    const { record } = core.addToSavedList(saved(), { handle: ' https://www.salesforce.com/trailblazer/linus ', bu: '' });
+    assert.deepEqual(record.people[2], { handle: 'linus' });
+  });
+
+  // U12. A bad or repeated handle is refused, with a reason the page can show
+  for (const handle of ['', '   ', 'not valid!', undefined]) {
+    test(`adding the handle ${JSON.stringify(handle)} is refused as invalid`, () => {
+      assert.deepEqual(core.addToSavedList(saved(), { handle }), { error: 'invalid' });
+    });
+  }
+  test('adding a handle already on the list, in any case, is refused as a duplicate', () => {
+    assert.deepEqual(core.addToSavedList(saved(), { handle: 'ADA' }), { error: 'duplicate' });
+    assert.deepEqual(core.addToSavedList(saved(), { handle: 'https://www.salesforce.com/trailblazer/grace' }), { error: 'duplicate' });
+  });
+
+  // U13. The list can't grow past what one upload may check
+  test('adding to a full list is refused', () => {
+    assert.equal(core.MAX_HANDLES, 500);
+    const full = saved(Array.from({ length: 500 }, (_, i) => ({ handle: 'p' + i })));
+    assert.deepEqual(core.addToSavedList(full, { handle: 'linus' }), { error: 'full' });
+    assert.deepEqual(core.addToSavedList(saved(), { handle: 'linus' }, 2), { error: 'full' });
+  });
+
+  // U14. Removing matches the handle however it's capitalised, and leaves everyone else in order
+  test('removing a person takes out only that handle', () => {
+    const three = core.addToSavedList(saved(), { handle: 'linus' }).record;
+    const rec = core.removeFromSavedList(three, 'GRACE');
+    assert.deepEqual(rec.people.map((p) => p.handle), ['ada', 'linus']);
+    assert.equal(rec.fileName, 'team.csv');
+  });
+
+  // U15. Removing the last person means there's no list left; removing a stranger changes nothing
+  test('removing the last person leaves no list', () => {
+    assert.equal(core.removeFromSavedList(saved(TEAM.slice(0, 1)), 'ada'), null);
+  });
+  test('removing a handle that isn\'t on the list keeps everyone', () => {
+    assert.deepEqual(core.removeFromSavedList(saved(), 'nobody'), saved());
+  });
+
+  // U16. Both helpers hand back a new record and never change the one they were given
+  test('adding and removing don\'t change the record passed in', () => {
+    const original = saved();
+    const before = structuredClone(original);
+    const added = core.addToSavedList(original, { handle: 'linus' }).record;
+    const removed = core.removeFromSavedList(original, 'ada');
+    assert.deepEqual(original, before);
+    assert.notEqual(added, original);
+    assert.notEqual(removed, original);
+    assert.notEqual(added.people, original.people);
+  });
+});

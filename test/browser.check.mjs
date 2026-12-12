@@ -769,6 +769,177 @@ try {
   await dropFile('old.xls', Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), 'application/vnd.ms-excel');
   check(/\.xlsx or CSV/.test(await evaluate(`document.getElementById('status').textContent`)), 'an old .xls file gets a "save it as .xlsx or CSV" message');
 
+  // Saved list (issue #1): the last uploaded list is remembered in this browser, looked up again with a
+  // button, edited in the panel, and forgotten. Lookups are faked, so this section is quick and doesn't
+  // depend on Trailhead. Its own listener counts the faked lookups and records every request the page makes.
+  const fakePerson = (handle, name) => ({ handle, name, employer: 'Test Co', role: 'Developer', relationship: 'Partner', certs: [fakeCert('Platform Developer', 'Active', ymd(90))] });
+  for (const [h, n] of [['saved-one', 'Saved One'], ['saved-two', 'Saved Two'], ['saved-three', 'Saved Three'], ['saved-solo', 'Saved Solo']]) fakeReplies.set(h, fakePerson(h, n));
+  let lookups = 0; const requests = [];
+  const onSavedMessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.method === 'Fetch.requestPaused') lookups++;
+    if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+  };
+  ws.addEventListener('message', onSavedMessage);
+  await send('Network.enable');
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/profile?handle=saved-*' }] });
+  const TEAM_CSV = 'handle,LDR,BU,email\nsaved-one,Lee,Data & AI,one@example.com\nsaved-two,Kim,Cloud,two@example.com\n';
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const stored = () => evaluate(`localStorage.getItem('savedList')`);
+  const savedPanel = () => evaluate(`(() => { const p = document.getElementById('savedList'); return {
+    shown: Boolean(p) && p.offsetParent !== null, text: document.getElementById('savedListText')?.textContent.trim() ?? null,
+    lookup: document.getElementById('savedLookup')?.disabled ?? null }; })()`);
+  const editorRows = () => evaluate(`[...document.querySelectorAll('#savedPeople li, #savedPeople tr')].map((r) => r.textContent.replace(/\\s+/g, ' ').trim())`);
+  const editorMsg = () => evaluate(`document.getElementById('savedAddMsg')?.textContent.trim() ?? ''`);
+  const waitRun = async (n) => {
+    for (let i = 0; i < 100; i++) {
+      await sleep(100);
+      const rs = await table();
+      if (rs.length >= n && !rs.some((r) => r.details === 'Checking') && (await evaluate(`document.getElementById('stopBtn').hidden`))) return rs;
+    }
+    return table();
+  };
+  const addPerson = (handle, leader = '', bu = '', email = '') => evaluate(`(() => {
+    const set = (id, v) => { document.getElementById(id).value = v; };
+    set('savedAddHandle', ${JSON.stringify(handle)}); set('savedAddLeader', ${JSON.stringify(leader)});
+    set('savedAddBU', ${JSON.stringify(bu)}); set('savedAddEmail', ${JSON.stringify(email)});
+    document.getElementById('savedAddForm').requestSubmit(); })()`);
+  const removePerson = (handle) => evaluate(`document.querySelector('#savedPeople button[aria-label="Remove ${handle} from the saved list"]').click()`);
+  const fitsAt390 = async (sel) => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
+    await sleep(300);
+    const r = await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();
+      return { left: b.left, right: b.right, view: window.innerWidth, doc: document.documentElement.scrollWidth }; })()`);
+    await send('Emulation.clearDeviceMetricsOverride');
+    return r;
+  };
+
+  await evaluate(`localStorage.removeItem('savedList')`);
+  await reload();
+  check(!(await savedPanel()).shown, 'saved list: no panel when nothing is saved');
+
+  // B1. Uploading a list saves it, and the panel says which file, how many people and when
+  await dropFile('team.csv', Buffer.from(TEAM_CSV), 'text/csv');
+  let sp = await savedPanel();
+  check(sp.shown && sp.text === `team.csv · 2 people · saved ${today}`, 'saved list: after an upload the panel shows the file, "2 people" and today\'s date', JSON.stringify(sp));
+
+  // B2. Coming back shows the saved list but looks nothing up by itself
+  lookups = 0;
+  await reload();
+  await sleep(500);
+  sp = await savedPanel();
+  check(sp.shown && sp.text === `team.csv · 2 people · saved ${today}`, 'saved list: still shown after a reload', JSON.stringify(sp));
+  check((await table())[0]?.message?.startsWith('Results show up here') && lookups === 0, 'saved list: nothing is looked up until the button is pressed', `${lookups} lookups`);
+
+  // B9 + B3 + B11. The button runs a fresh lookup of every saved handle; the buttons are off while it runs;
+  // and the only requests are the handle lookups, so LDR, BU and email never leave the browser
+  lookups = 0; requests.length = 0;
+  const busy = await evaluate(`(() => { document.getElementById('savedLookup').click();
+    return ['savedLookup', 'savedForget', 'savedEdit'].map((id) => document.getElementById(id).disabled); })()`);
+  check(busy.every(Boolean), 'saved list: Look up, Forget and Edit list are disabled during a run', JSON.stringify(busy));
+  let sr = await waitRun(2);
+  check(lookups === 2 && sr.length === 2, 'saved list: Look up saved list makes exactly 2 fresh lookups and shows 2 rows', `${lookups} lookups, ${sr.length} rows`);
+  check(requests.length > 0 && requests.every((u) => /\/api\/profile\?handle=saved-(one|two)$/.test(u)), 'saved list: the only requests are the handle lookups', requests.join(' | '));
+  check((await savedPanel()).lookup === false, 'saved list: Look up saved list is enabled again after the run');
+
+  // B4. The rows carry the file's LDR, BU and Email, as after an upload
+  const so = sr.find((r) => r.handle === 'saved-one'), st = sr.find((r) => r.handle === 'saved-two');
+  check(so?.leader === 'Lee' && so?.bu === 'Data & AI' && so?.email === 'one@example.com' && st?.leader === 'Kim' && st?.bu === 'Cloud' && st?.email === 'two@example.com',
+    'saved list: the looked-up rows show the saved LDR, BU and Email', JSON.stringify([so, st].map((r) => r && [r.leader, r.bu, r.email])));
+
+  // B6. Looking up one handle in the search box leaves the saved list alone
+  const beforeSolo = await stored();
+  await evaluate(`(() => { document.getElementById('handleInput').value = 'saved-solo'; document.getElementById('singleForm').requestSubmit(); })()`);
+  await waitRun(1);
+  check((await stored()) === beforeSolo && beforeSolo !== null, 'saved list: a single-handle lookup doesn\'t change the saved list');
+
+  // B10. The panel fits on a phone
+  let fit = await fitsAt390('#savedList');
+  check(fit.doc <= fit.view && fit.left >= 0 && fit.right <= fit.view, 'saved list: the panel fits at 390px wide with no sideways scroll', JSON.stringify(fit));
+
+  // B12. Edit list opens the editor with one row per saved person and their LDR, BU and Email
+  await evaluate(`document.getElementById('savedEdit').click()`);
+  const open = await evaluate(`({ shown: document.getElementById('savedEditor')?.offsetParent != null, expanded: document.getElementById('savedEdit').getAttribute('aria-expanded') })`);
+  let er = await editorRows();
+  check(open.shown && open.expanded === 'true', 'saved list: Edit list opens the editor', JSON.stringify(open));
+  check(er.length === 2 && /saved-one/.test(er[0]) && /Lee/.test(er[0]) && /Data & AI/.test(er[0]) && /one@example\.com/.test(er[0]) && /saved-two/.test(er[1]),
+    'saved list: the editor lists each saved person with their LDR, BU and Email', JSON.stringify(er));
+
+  // B13. Adding a person saves straight away, looks nothing up, and survives a reload
+  lookups = 0;
+  await addPerson('saved-three', 'Ray', 'Ops', 'three@example.com');
+  await sleep(300);
+  check(lookups === 0 && (await savedPanel()).text === `team.csv · 3 people · saved ${today}`, 'saved list: adding a person updates the list to 3 people without a lookup', `${lookups} lookups, ${(await savedPanel()).text}`);
+  await reload();
+  check((await savedPanel()).text === `team.csv · 3 people · saved ${today}` && JSON.parse(await stored()).people.some((p) => p.handle === 'saved-three'),
+    'saved list: the added person is still there after a reload');
+
+  // B14. The next lookup includes the added person, with their LDR and BU
+  lookups = 0;
+  await evaluate(`document.getElementById('savedLookup').click()`);
+  sr = await waitRun(3);
+  const s3 = sr.find((r) => r.handle === 'saved-three');
+  check(lookups === 3 && sr.length === 3 && s3?.leader === 'Ray' && s3?.bu === 'Ops', 'saved list: Look up saved list now checks 3 people, including the added one', `${lookups} lookups, ${JSON.stringify(s3 && [s3.leader, s3.bu])}`);
+
+  // B15. A repeated or invalid handle is refused with a message, and the list doesn't change
+  await evaluate(`document.getElementById('savedEdit').click()`);
+  const beforeBad = await stored();
+  await addPerson('SAVED-ONE');
+  await sleep(200);
+  check(/already on the list/i.test(await editorMsg()) && (await stored()) === beforeBad, 'saved list: adding a handle already on the list is refused', await editorMsg());
+  await addPerson('not valid!');
+  await sleep(200);
+  check(/isn't a valid handle/i.test(await editorMsg()) && (await stored()) === beforeBad, 'saved list: adding an invalid handle is refused', await editorMsg());
+
+  // B16. Removing a person saves straight away, looks nothing up, and survives a reload
+  lookups = 0;
+  await removePerson('saved-two');
+  await sleep(300);
+  er = await editorRows();
+  check(lookups === 0 && er.length === 2 && !er.some((r) => /saved-two/.test(r)) && (await savedPanel()).text === `team.csv · 2 people · saved ${today}`,
+    'saved list: removing a person updates the list without a lookup', `${lookups} lookups, ${JSON.stringify(er)}`);
+  await reload();
+  check(!JSON.parse(await stored()).people.some((p) => p.handle === 'saved-two'), 'saved list: the removed person is still gone after a reload');
+
+  // B18. The open editor fits on a phone
+  await evaluate(`document.getElementById('savedEdit').click()`);
+  fit = await fitsAt390('#savedEditor');
+  check(fit.doc <= fit.view && fit.left >= 0 && fit.right <= fit.view, 'saved list: the open editor fits at 390px wide with no sideways scroll', JSON.stringify(fit));
+
+  // B5. Uploading a different file replaces the saved list
+  await dropFile('other.csv', Buffer.from('handle\nsaved-solo\n'), 'text/csv');
+  await reload();
+  check((await savedPanel()).text === `other.csv · 1 person · saved ${today}`, 'saved list: uploading another file replaces the saved list', (await savedPanel()).text);
+
+  // B8. If the browser won't store anything, an upload still shows results and says the list wasn't saved
+  await evaluate(`(() => { window.__setItem = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('blocked', 'QuotaExceededError'); }; })()`);
+  sr = await dropFile('team.csv', Buffer.from(TEAM_CSV), 'text/csv');
+  const blockedStatus = await evaluate(`document.getElementById('status').textContent`);
+  await evaluate(`Storage.prototype.setItem = window.__setItem`);
+  check(sr.length === 2 && /couldn't be saved/i.test(blockedStatus), 'saved list: with storage blocked, results still show and the status says the list couldn\'t be saved', `${sr.length} rows; ${blockedStatus}`);
+
+  // B17. Removing the last person leaves no saved list
+  await reload();
+  await evaluate(`document.getElementById('savedEdit').click()`);
+  await removePerson('saved-solo');
+  await sleep(300);
+  check(!(await savedPanel()).shown && (await stored()) === null, 'saved list: removing the last person hides the panel and clears the saved list');
+
+  // B7. Forget saved list clears it, and it stays gone after a reload
+  await dropFile('team.csv', Buffer.from(TEAM_CSV), 'text/csv');
+  check((await savedPanel()).shown, 'saved list: a new upload brings the panel back');
+  await evaluate(`document.getElementById('savedForget').click()`);
+  await sleep(200);
+  check(!(await savedPanel()).shown && (await stored()) === null, 'saved list: Forget saved list hides the panel and clears the saved list');
+  await reload();
+  check(!(await savedPanel()).shown, 'saved list: still forgotten after a reload');
+
+  // Clean up so nothing here affects a later run
+  ws.removeEventListener('message', onSavedMessage);
+  await send('Fetch.disable'); await send('Network.disable');
+  for (const h of ['saved-one', 'saved-two', 'saved-three', 'saved-solo']) fakeReplies.delete(h);
+  await evaluate(`localStorage.removeItem('savedList')`);
+
   check(problems.length === 0, 'no JavaScript errors in the page', problems.join(' / '));
 } finally {
   ws.close(); edge.kill();

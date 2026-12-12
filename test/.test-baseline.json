@@ -619,7 +619,7 @@
         "node:test:test",
         "utf8:default"
       ],
-      "preambleHash": "de6b0b5bf5e832d8",
+      "preambleHash": "ddba1da8a30e23b7",
       "tests": [
         {
           "name": "normalizeHandle > ${JSON}",
@@ -1110,6 +1110,132 @@
           "bodyHash": "7261bdb19afbcf5c",
           "asserts": 2,
           "markers": []
+        },
+        {
+          "name": "saved list > the list is saved under the \"savedList\" key",
+          "dynamic": false,
+          "bodyHash": "92dfce9d6979b5d4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > a saved record keeps each person's handle, name, LDR, BU and email, the file name and the date",
+          "dynamic": false,
+          "bodyHash": "cece9ceec10d457b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > a saved record leaves out empty fields and anything that isn't a list field",
+          "dynamic": false,
+          "bodyHash": "e1bf461a8d9a3015",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > a saved record read back from storage is unchanged",
+          "dynamic": false,
+          "bodyHash": "ca38996de30d2575",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > a stored value of ${JSON.stringify(bad)} means no saved list",
+          "dynamic": true,
+          "bodyHash": "27c1b8ac3858a613",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > reading drops invalid and repeated handles and keeps the rest in order",
+          "dynamic": false,
+          "bodyHash": "755d34c08945a56b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > reading ignores field values that aren't text",
+          "dynamic": false,
+          "bodyHash": "d045ca3c1dd52017",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > the summary names the file, counts the people and gives the date saved",
+          "dynamic": false,
+          "bodyHash": "2d1738e2288c2062",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saved list > a full 500-person list with every field filled is small enough to save",
+          "dynamic": false,
+          "bodyHash": "c78d606ae21a77c0",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding a person appends them with their LDR, BU and email",
+          "dynamic": false,
+          "bodyHash": "1a67a5e2f5af8e7b",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding cleans the handle the same way uploads do",
+          "dynamic": false,
+          "bodyHash": "4667748c36ce5006",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding the handle ${JSON.stringify(handle)} is refused as invalid",
+          "dynamic": true,
+          "bodyHash": "0fc3d29f163a97c4",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding a handle already on the list, in any case, is refused as a duplicate",
+          "dynamic": false,
+          "bodyHash": "f344d2de9058e378",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding to a full list is refused",
+          "dynamic": false,
+          "bodyHash": "3d52046df1c132df",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "saved list > removing a person takes out only that handle",
+          "dynamic": false,
+          "bodyHash": "8b1a46945c09cd49",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "saved list > removing the last person leaves no list",
+          "dynamic": false,
+          "bodyHash": "f005c6bd61df4025",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > removing a handle that isn't on the list keeps everyone",
+          "dynamic": false,
+          "bodyHash": "d75bd5a0b4541b78",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "saved list > adding and removing don't change the record passed in",
+          "dynamic": false,
+          "bodyHash": "3d356cdcd3503965",
+          "asserts": 4,
+          "markers": []
         }
       ],
       "runtimeNames": [
@@ -1213,7 +1339,40 @@
         "theme > ignores a saved value of \"\"",
         "theme > ignores a saved value of \"Dark\"",
         "theme > ignores a saved value of undefined",
-        "theme > otherTheme flips light and dark"
+        "theme > otherTheme flips light and dark",
+        "saved list > the list is saved under the \"savedList\" key",
+        "saved list > a saved record keeps each person's handle, name, LDR, BU and email, the file name and the date",
+        "saved list > a saved record leaves out empty fields and anything that isn't a list field",
+        "saved list > a saved record read back from storage is unchanged",
+        "saved list > a stored value of null means no saved list",
+        "saved list > a stored value of undefined means no saved list",
+        "saved list > a stored value of \"\" means no saved list",
+        "saved list > a stored value of \"[\" means no saved list",
+        "saved list > a stored value of \"42\" means no saved list",
+        "saved list > a stored value of \"\\\"team\\\"\" means no saved list",
+        "saved list > a stored value of \"[]\" means no saved list",
+        "saved list > a stored value of \"{}\" means no saved list",
+        "saved list > a stored value of \"{\\\"v\\\":2,\\\"fileName\\\":\\\"team.csv\\\",\\\"savedOn\\\":\\\"2026-12-12\\\",\\\"people\\\":[{\\\"handle\\\":\\\"ada\\\"}]}\" means no saved list",
+        "saved list > a stored value of \"{\\\"v\\\":1,\\\"fileName\\\":\\\"team.csv\\\",\\\"savedOn\\\":\\\"2026-12-12\\\"}\" means no saved list",
+        "saved list > a stored value of \"{\\\"v\\\":1,\\\"fileName\\\":\\\"team.csv\\\",\\\"savedOn\\\":\\\"2026-12-12\\\",\\\"people\\\":\\\"ada\\\"}\" means no saved list",
+        "saved list > a stored value of \"{\\\"v\\\":1,\\\"fileName\\\":\\\"team.csv\\\",\\\"savedOn\\\":\\\"2026-12-12\\\",\\\"people\\\":[]}\" means no saved list",
+        "saved list > a stored value of \"{\\\"v\\\":1,\\\"fileName\\\":\\\"team.csv\\\",\\\"savedOn\\\":\\\"2026-12-12\\\",\\\"people\\\":[{\\\"handle\\\":\\\"not valid!\\\"},{\\\"name\\\":\\\"No Handle\\\"},null,\\\"ada\\\"]}\" means no saved list",
+        "saved list > reading drops invalid and repeated handles and keeps the rest in order",
+        "saved list > reading ignores field values that aren't text",
+        "saved list > the summary names the file, counts the people and gives the date saved",
+        "saved list > a full 500-person list with every field filled is small enough to save",
+        "saved list > adding a person appends them with their LDR, BU and email",
+        "saved list > adding cleans the handle the same way uploads do",
+        "saved list > adding the handle \"\" is refused as invalid",
+        "saved list > adding the handle \"   \" is refused as invalid",
+        "saved list > adding the handle \"not valid!\" is refused as invalid",
+        "saved list > adding the handle undefined is refused as invalid",
+        "saved list > adding a handle already on the list, in any case, is refused as a duplicate",
+        "saved list > adding to a full list is refused",
+        "saved list > removing a person takes out only that handle",
+        "saved list > removing the last person leaves no list",
+        "saved list > removing a handle that isn't on the list keeps everyone",
+        "saved list > adding and removing don't change the record passed in"
       ]
     },
     "test/sortfilter.test.js": {
