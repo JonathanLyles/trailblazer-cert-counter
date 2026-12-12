@@ -2115,7 +2115,7 @@
     }
   },
   "fixtures": {
-    "test/fixtures/guard/events.json": "d54d1b57ef49ac23",
+    "test/fixtures/guard/events.json": "54d4d107ff1311c8",
     "test/fixtures/trailheadprofiles.csv": "0c828f5f5e2eb9ac"
   }
 }

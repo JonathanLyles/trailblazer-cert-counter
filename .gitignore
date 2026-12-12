@@ -1,6 +1,7 @@
 # Dependencies and Wrangler's local state
 node_modules/
 .wrangler/
+.sf/
 .dev.vars
 
 # Personal settings and caches

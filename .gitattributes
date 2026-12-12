@@ -1,0 +1,5 @@
+# Store every text file with Unix (LF) line endings, in the repo and on disk,
+# on every machine. This overrides each person's core.autocrlf setting, so
+# Windows and CI (Linux) check out identical bytes and the test guard's
+# hashes match everywhere.
+* text=auto eol=lf
