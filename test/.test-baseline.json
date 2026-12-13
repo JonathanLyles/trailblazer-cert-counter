@@ -6,9 +6,227 @@
     "test/sortfilter.test.js",
     "test/maintenance.test.js",
     "test/guard.test.js",
-    "test/xlsx.test.js"
+    "test/xlsx.test.js",
+    "test/badges.test.js"
   ],
   "files": {
+    "test/badges.test.js": {
+      "imports": [
+        "../public/core.js:FAMILIES",
+        "../public/core.js:TREE_SLOTS",
+        "../public/core.js:certFamily",
+        "../public/core.js:filterRows",
+        "../public/core.js:freshBadges",
+        "../public/core.js:hexTree",
+        "../public/core.js:isFresh",
+        "../public/core.js:isMilestone",
+        "../public/core.js:teamStats",
+        "node:assert/strict:default",
+        "node:test:describe",
+        "node:test:test"
+      ],
+      "preambleHash": "d1c3b9edd2392f6d",
+      "tests": [
+        {
+          "name": "certFamily > ${JSON.stringify(title)} is ${family}",
+          "dynamic": true,
+          "bodyHash": "5882cecaac6176b8",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "certFamily > there are five families, each with a label",
+          "dynamic": false,
+          "bodyHash": "27493fe058823ff2",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "isFresh > today and the 29 days before it count; 30 days ago does not",
+          "dynamic": false,
+          "bodyHash": "da0dcae5f6fbacd2",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "isFresh > future, missing or broken dates are not fresh",
+          "dynamic": false,
+          "bodyHash": "2fa25e6f47fa4cc5",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "teamStats > counts certs, certified people, Agentblazers, fresh certs and families over found rows",
+          "dynamic": false,
+          "bodyHash": "7a8a9e67599fc23e",
+          "asserts": 8,
+          "markers": []
+        },
+        {
+          "name": "hexTree > no certs, no hexes",
+          "dynamic": false,
+          "bodyHash": "82f42550c5f76b7a",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "hexTree > a small team gets one hex per cert, the peak first",
+          "dynamic": false,
+          "bodyHash": "76867e2a3497822c",
+          "asserts": 5,
+          "markers": []
+        },
+        {
+          "name": "hexTree > a big team always gets 78 hexes, each a slice",
+          "dynamic": false,
+          "bodyHash": "03469af9c8f2cf54",
+          "asserts": 4,
+          "markers": []
+        },
+        {
+          "name": "hexTree > every family that holds a cert shows, even a tiny one",
+          "dynamic": false,
+          "bodyHash": "13a5fcdd177192ec",
+          "asserts": 2,
+          "markers": []
+        },
+        {
+          "name": "hexTree > the biggest family is the base, and fresh certs glint",
+          "dynamic": false,
+          "bodyHash": "4464c6754cb54fc2",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "isMilestone > 5th, 10th to 50th by tens, then every 25th",
+          "dynamic": false,
+          "bodyHash": "9ccf0005d1b5a992",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > lists the last 30 days newest first, with name, family and date",
+          "dynamic": false,
+          "bodyHash": "2092d98f92c3a90e",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > tags a first cert ever",
+          "dynamic": false,
+          "bodyHash": "b3e8ad3fc76671b0",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > tags round-number certs",
+          "dynamic": false,
+          "bodyHash": "26f5fd7c914b0c69",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > first on the team only when nobody earned that cert earlier; a same-day tie is first for both",
+          "dynamic": false,
+          "bodyHash": "f5c75551e9fc74a6",
+          "asserts": 3,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > no order-based tags when some of a person's certs have no date",
+          "dynamic": false,
+          "bodyHash": "18f13979c458996f",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "freshBadges > a single lookup never says first on the team",
+          "dynamic": false,
+          "bodyHash": "4da61a8ae31eb225",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > Agentblazers",
+          "dynamic": false,
+          "bodyHash": "0a4ef67442c5431b",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > earned in the last 30 days",
+          "dynamic": false,
+          "bodyHash": "b1e1c1956213f841",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > has certs",
+          "dynamic": false,
+          "bodyHash": "d8d39278fdf72f68",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > no certs yet leaves out failed and pending lookups",
+          "dynamic": false,
+          "bodyHash": "d39cca57c4952ecd",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > chips combine with AND",
+          "dynamic": false,
+          "bodyHash": "70b9ce4b5bb3ba16",
+          "asserts": 1,
+          "markers": []
+        },
+        {
+          "name": "quick filters > no chips keeps everyone",
+          "dynamic": false,
+          "bodyHash": "6dcbb81dce659da0",
+          "asserts": 1,
+          "markers": []
+        }
+      ],
+      "runtimeNames": [
+        "certFamily > \"Administrator\" is admin",
+        "certFamily > \"Advanced Administrator\" is admin",
+        "certFamily > \"Platform App Builder\" is admin",
+        "certFamily > \"Business Analyst\" is admin",
+        "certFamily > \"Platform Developer I\" is developer",
+        "certFamily > \"JavaScript Developer I\" is developer",
+        "certFamily > \"Sales Cloud Consultant\" is consultant",
+        "certFamily > \"Data Cloud Consultant\" is consultant",
+        "certFamily > \"AI Associate\" is ai",
+        "certFamily > \"Agentforce Specialist\" is ai",
+        "certFamily > \"Application Architect\" is architect",
+        "certFamily > \"B2C Commerce Architect\" is architect",
+        "certFamily > \"\" is admin",
+        "certFamily > there are five families, each with a label",
+        "isFresh > today and the 29 days before it count; 30 days ago does not",
+        "isFresh > future, missing or broken dates are not fresh",
+        "teamStats > counts certs, certified people, Agentblazers, fresh certs and families over found rows",
+        "hexTree > no certs, no hexes",
+        "hexTree > a small team gets one hex per cert, the peak first",
+        "hexTree > a big team always gets 78 hexes, each a slice",
+        "hexTree > every family that holds a cert shows, even a tiny one",
+        "hexTree > the biggest family is the base, and fresh certs glint",
+        "isMilestone > 5th, 10th to 50th by tens, then every 25th",
+        "freshBadges > lists the last 30 days newest first, with name, family and date",
+        "freshBadges > tags a first cert ever",
+        "freshBadges > tags round-number certs",
+        "freshBadges > first on the team only when nobody earned that cert earlier; a same-day tie is first for both",
+        "freshBadges > no order-based tags when some of a person's certs have no date",
+        "freshBadges > a single lookup never says first on the team",
+        "quick filters > Agentblazers",
+        "quick filters > earned in the last 30 days",
+        "quick filters > has certs",
+        "quick filters > no certs yet leaves out failed and pending lookups",
+        "quick filters > chips combine with AND",
+        "quick filters > no chips keeps everyone"
+      ]
+    },
     "test/guard.test.js": {
       "imports": [
         "../scripts/test-guard.mjs:buildSnapshot",
