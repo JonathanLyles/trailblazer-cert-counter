@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trailblazer Cert Counter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6b47'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f44'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='%23ffc93c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script>
   // Apply a saved light/dark choice before the first paint; with none saved the CSS follows the device
   try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
@@ -19,41 +19,59 @@
   } catch {}
 </script>
 <style>
-/* Layout: one working column; two ways in (single handle, file of handles), one results table out. */
+/* Badge parade. Light mode is the showcase: white page, sky-blue panels, navy ink, chunky outlines with offset
+   shadows, and five cert-family colours that also drive the hex mountain. Dark mode keeps the same shapes. */
 :root {
-  --bg: #f5f7f4;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --sunken: #eaefe9;
-  --fg: #18221c;
-  --muted: #5b6a60;
-  --line: #d3dcd4;
-  --accent: #1f6b47;
+  --sunken: #e5f3ff;
+  --hero: #e5f3ff;
+  --fg: #0b1f44;
+  --muted: #4a5b78;
+  --line: #c9d6ea;
+  --edge: #0b1f44;          /* the chunky outlines */
+  --shadow: #0b1f44;        /* the offset shadows */
+  --navy: #0b1f44;          /* special cards and the lookup card */
+  --navy-fg: #ffffff;
+  --navy-muted: #c9d6ea;
+  --accent: #0176d3;
   --accent-fg: #ffffff;
-  --accent-soft: #dcefe3;
-  --ok: #1f7a4a;
-  --ok-soft: #dff2e6;
-  --warn: #9a5b00;
-  --warn-soft: #fbedd4;
+  --accent-soft: #e5f3ff;
+  --coral: #ff6b57;
+  --coral-deep: #c84535;
+  --sun: #ffc93c;
+  --on-sun: #0b1f44;
+  --fam-admin: #0176d3;
+  --fam-developer: #ff6b57;
+  --fam-consultant: #2bb673;
+  --fam-ai: #7f56d9;
+  --fam-architect: #ffc93c;
+  --ok: #157a46;
+  --ok-soft: #dff4e8;
+  --warn: #8a5200;
+  --warn-soft: #fff0cc;
   --bad: #b3261e;
-  --bad-soft: #fbe3e1;
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --bad-soft: #fde4e1;
+  --font-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --radius: 10px;
+  --radius: 24px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1612; --surface: #16201a; --sunken: #1c2821; --fg: #e3ece5; --muted: #98a99d;
-    --line: #2b3a31; --accent: #5cc58f; --accent-fg: #0c1510; --accent-soft: #1d3a2a;
-    --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #f2867e; --bad-soft: #3d1c1a;
+    --bg: #081327; --surface: #0f2042; --sunken: #15305d; --hero: #102a55; --fg: #eaf1fb; --muted: #a9bad6;
+    --line: #2a4373; --edge: #8fb0e0; --shadow: #02060f; --navy: #1a3a70; --navy-fg: #ffffff; --navy-muted: #c9d6ea;
+    --accent: #5aafff; --accent-fg: #04122a; --accent-soft: #16345f;
+    --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #ff8f84; --bad-soft: #3d1c1a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1612; --surface: #16201a; --sunken: #1c2821; --fg: #e3ece5; --muted: #98a99d;
-  --line: #2b3a31; --accent: #5cc58f; --accent-fg: #0c1510; --accent-soft: #1d3a2a;
-  --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #f2867e; --bad-soft: #3d1c1a;
+  --bg: #081327; --surface: #0f2042; --sunken: #15305d; --hero: #102a55; --fg: #eaf1fb; --muted: #a9bad6;
+  --line: #2a4373; --edge: #8fb0e0; --shadow: #02060f; --navy: #1a3a70; --navy-fg: #ffffff; --navy-muted: #c9d6ea;
+  --accent: #5aafff; --accent-fg: #04122a; --accent-soft: #16345f;
+  --ok: #6fd39d; --ok-soft: #173325; --warn: #f0b557; --warn-soft: #3a2c12; --bad: #ff8f84; --bad-soft: #3d1c1a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -63,87 +81,188 @@ body {
   font: 15px/1.55 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 32px 64px;
+  padding-block: 12px 64px;
 }
 /* The page is as wide as the results table needs (its min-content width) so no column is cut off:
    never narrower than 1120px, never wider than the screen. Only the table box counts towards that width;
    every other block is contained and stretches to it, so they all line up with the table.
    Block layout with margins, not grid gaps: a grid ignores the table's width when sizing to its content. */
 .wrap { width: min-content; min-width: min(1120px, 100%); max-width: 100%; margin: 0 auto; }
-.wrap > * + * { margin-top: 24px; }
-.wrap > header, .wrap > .inputs, .wrap > footer, .results > :not(.table-box) { contain: inline-size; }
-header h1 {
-  font: 700 clamp(28px, 5vw, 40px)/1.1 var(--font-display);
-  letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance;
+.wrap > * + * { margin-top: 28px; }
+.wrap > header, .wrap > .hero, .wrap > .stats, .wrap > .fresh, .wrap > .inputs, .wrap > footer,
+.results > :not(.table-box) { contain: inline-size; }
+.hex-shape { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* ---------- Top bar ---------- */
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 0; }
+.title-row h1 { min-width: 0; margin: 0; flex: 1 1 auto; font: 900 20px/1.2 var(--font-display); letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.title-row h1 svg { width: 30px; height: 32px; flex: none; }
+.topnav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.topnav a { color: var(--fg); text-decoration: none; font-weight: 800; padding: 12px 12px; border-radius: 12px; }
+.topnav a:hover { background: var(--sunken); }
+.cta {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: 0;
+  background: var(--coral); color: #fff; font: 800 15px/1 var(--font-body); padding: 13px 18px; border-radius: 16px;
+  box-shadow: 0 5px 0 var(--coral-deep); transition: transform .12s, box-shadow .12s;
 }
-header p { margin: 0; color: var(--muted); max-width: 62ch; }
-.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.title-row h1 { min-width: 0; }
-.theme-toggle { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 8px 12px; }
+.cta:hover { background: var(--coral); transform: translateY(2px); box-shadow: 0 3px 0 var(--coral-deep); }
+.cta:active { transform: translateY(5px); box-shadow: 0 0 0 var(--coral-deep); }
+.theme-toggle { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 10px 12px; }
 .theme-toggle svg { width: 16px; height: 16px; }
-.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 680px) { .inputs { grid-template-columns: 1fr; } }
-.card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0;
+@media (max-width: 680px) {
+  .topnav, .cta { display: none; }
+  .title-row { flex-wrap: nowrap; }
+  .title-row h1 { font-size: 15px; gap: 8px; }
+  .title-row h1 svg { width: 24px; height: 26px; }
 }
-.card h2 { font: 600 18px/1.3 var(--font-display); margin: 0; }
-.card p.hint { margin: 0; color: var(--muted); font-size: 14px; }
-label { font-weight: 500; font-size: 14px; }
-form.single { display: flex; gap: 8px; flex-wrap: wrap; }
-form.single input { flex: 1 1 180px; min-width: 0; }
+
+/* ---------- Hero: the team summary and the hex mountain ---------- */
+.hero {
+  position: relative; overflow: hidden; background: var(--hero); border-radius: 40px; padding: 56px 48px 48px;
+  display: flex; flex-wrap: wrap; gap: 32px; align-items: center;
+}
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 2px; animation: fall 6s linear infinite; opacity: .9; }
+@keyframes fall { from { transform: translateY(-40px) rotate(0); } to { transform: translateY(620px) rotate(540deg); } }
+.hero-copy { flex: 1 1 400px; min-width: 0; position: relative; }
+.hero-pill { display: inline-block; background: var(--surface); border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 14px; max-width: 100%; overflow-wrap: anywhere; }
+.hero-title { margin: 22px 0 0; font: 900 clamp(40px, 5.4vw, 66px)/1.02 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+.hero-text { margin: 20px 0 0; font-size: 19px; line-height: 1.5; max-width: 470px; }
+.fam-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 26px 0 0; padding: 0; list-style: none; }
+.fam-legend li { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.fam-legend .sw { width: 14px; height: 16px; flex: none; }
+.fam-legend .n { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero-art { flex: 0 1 528px; min-width: 0; display: flex; justify-content: center; position: relative; }
+.tree { position: relative; width: min(528px, 100%); aspect-ratio: 528 / 512; margin-bottom: 40px; }
+.tree .hex { position: absolute; animation: drop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.tree .hex.new { animation: drop .7s cubic-bezier(.3, 1.4, .5, 1) both, glint 1.8s ease-in-out 1.6s infinite; }
+.tree.placeholder .hex { opacity: .22; animation: breathe 3.2s ease-in-out infinite; }
+.tree .star { position: absolute; width: 10.6%; height: auto; transform-origin: center; animation: spin 12s linear infinite; }
+.tree .tw {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #fff; pointer-events: none;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.tree-chip {
+  position: absolute; left: 50%; bottom: -40px; transform: translateX(-50%); background: var(--surface);
+  border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 13px; white-space: nowrap;
+}
+@keyframes drop { 0% { transform: translateY(-260px) rotate(-30deg); opacity: 0; } 60% { opacity: 1; } 80% { transform: translateY(6px); } 100% { transform: none; opacity: 1; } }
+@keyframes glint { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.55); } }
+@keyframes twinkle { 0%, 100% { transform: scale(.3) rotate(0); opacity: .2; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { opacity: .16; } 50% { opacity: .32; } }
+@keyframes pop { 0% { transform: scale(.6) rotate(-6deg); opacity: 0; } 70% { transform: scale(1.05) rotate(1deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (max-width: 680px) { .hero { padding: 36px 22px 30px; border-radius: 28px; } .hero-text { font-size: 17px; } }
+
+/* ---------- Stat cards ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { border: 3px solid var(--edge); border-radius: var(--radius); padding: 20px 22px; background: var(--surface); box-shadow: 6px 6px 0 var(--sc, var(--shadow)); min-width: 0; }
+.stat .k { font-weight: 800; font-size: 14px; }
+.stat .v { font: 900 clamp(32px, 4vw, 46px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ---------- Fresh badges wall ---------- */
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.section-head h2 { margin: 0; font: 900 clamp(28px, 3.4vw, 38px)/1.15 var(--font-display); letter-spacing: -.02em; flex: 1 1 auto; }
+.section-head .sub { font-weight: 800; color: var(--muted); }
+.fresh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 18px; margin: 22px 0 0; padding: 0; list-style: none; }
+@media (max-width: 980px) { .fresh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .fresh-grid { grid-template-columns: minmax(0, 1fr); } .fresh-grid .fb.big { grid-column: auto; } }
+.fb {
+  border: 3px solid var(--edge); border-radius: var(--radius); padding: 18px; display: flex; gap: 14px; align-items: center;
+  background: var(--surface); min-width: 0; animation: pop .7s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+.fb .badge { flex: none; width: 46px; height: 52px; }
+.fb .t { font-weight: 800; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.fb .w { font-size: 14px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.fb.big { grid-column: span 2; background: var(--navy); color: var(--navy-fg); border-color: var(--navy); padding: 22px; gap: 18px; box-shadow: 6px 6px 0 var(--fc, var(--shadow)); }
+.fb.big .badge { width: 64px; height: 72px; }
+.fb.big .t { font: 700 20px/1.2 var(--font-display); margin-top: 8px; }
+.fb.big .w { color: var(--navy-muted); font-size: 15px; margin-top: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-block; background: var(--sun); color: var(--on-sun); border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
+.fresh-empty { margin: 22px 0 0; padding: 28px; border: 3px dashed var(--line); border-radius: var(--radius); text-align: center; font-weight: 800; color: var(--muted); }
+.fresh-more { margin-top: 18px; text-align: center; }
+
+/* ---------- Buttons and inputs ---------- */
+label { font-weight: 600; font-size: 14px; }
 input[type="text"], input[type="search"] {
-  font: 14px/1.4 var(--font-mono); color: var(--fg);
-  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  font: 600 15px/1.4 var(--font-body); color: var(--fg);
+  background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; padding: 11px 14px;
 }
 ::placeholder { color: var(--muted); opacity: 1; }
-input:focus-visible, button:focus-visible, a:focus-visible, .drop:focus-within, summary:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
+input:focus-visible, button:focus-visible, a:focus-visible, .drop:focus-within, summary:focus-visible, .cta:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
 }
 button {
-  font: 500 14px/1 var(--font-body); border-radius: 8px; padding: 10px 16px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  font: 800 15px/1 var(--font-body); border-radius: 14px; padding: 11px 16px; cursor: pointer;
+  border: 2px solid var(--edge); background: var(--surface); color: var(--fg);
 }
 button:hover { background: var(--sunken); }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-button.primary:hover { filter: brightness(1.08); background: var(--accent); }
+button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button.primary:hover { filter: brightness(1.15); background: var(--fg); }
 button:disabled { opacity: .5; cursor: not-allowed; }
+button.chunky { border-width: 3px; box-shadow: 4px 4px 0 var(--shadow); }
+
+/* ---------- The two ways in ---------- */
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 680px) { .inputs { grid-template-columns: 1fr; } }
+.card { border-radius: 28px; padding: 28px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.card h2 { font: 900 24px/1.2 var(--font-display); margin: 0; }
+.card p.hint { margin: 0; font-size: 14px; }
+.card.roster { background: var(--sun); color: var(--on-sun); --muted: #3a4660; --fg: #0b1f44; --edge: #0b1f44; --surface: #ffffff; --sunken: #fff4d6; --line: #d9a92a; --bad: #9b1c14; --accent: #0b5cad; }
+.card.roster button.primary { background: #0b1f44; color: #fff; border-color: #0b1f44; }
+.card.roster button:not(.primary) { background: #fff; color: #0b1f44; }
+.card.lookup { background: var(--navy); color: var(--navy-fg); --muted: var(--navy-muted); }
+.card.lookup h2 { color: var(--navy-fg); }
+.card.lookup p.hint { color: var(--navy-muted); }
+.card.lookup input[type="text"] { background: #fff; color: #0b1f44; border-color: #fff; --muted: #4a5b78; }
+.card.lookup button.go { background: var(--coral); color: #fff; border-color: var(--coral); }
+.card.lookup button.go:hover { filter: brightness(1.06); }
+form.single { display: flex; gap: 8px; flex-wrap: wrap; }
+form.single input { flex: 1 1 180px; min-width: 0; }
 .drop {
-  background: var(--sunken); border-radius: 8px; padding: 18px 14px; text-align: center;
-  color: var(--muted); font-size: 14px; cursor: pointer; position: relative;
+  background: rgb(255 255 255 / .55); border: 3px dashed var(--edge); border-radius: 18px; padding: 20px 16px; text-align: center;
+  font-size: 14px; cursor: pointer; position: relative;
 }
-.drop b { color: var(--fg); }
-.drop.over { background: var(--accent-soft); color: var(--fg); outline: 1.5px dashed var(--accent); outline-offset: -1.5px; }
+.drop.over { background: #fff; outline: 3px solid var(--edge); outline-offset: 2px; }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
-.status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+.status { font-size: 14px; color: var(--muted); min-height: 1.4em; font-weight: 600; }
 .status.error { color: var(--bad); }
 /* Saved list (issue #1): shown under the drop zone when this browser has a list from an earlier upload */
 .saved { display: grid; gap: 10px; min-width: 0; }
-.saved-text { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.saved-text { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .saved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.saved-editor { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); }
-.saved-people { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
-.saved-people li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.saved-editor { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 12px 0 0; border: 0; border-top: 2px solid rgb(11 31 68 / .25); }
+.saved-people { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; border: 2px solid var(--edge); border-radius: 14px; background: #fff; }
+.saved-people li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px solid #e3e8f0; font-size: 14px; }
 .saved-people li:last-child { border-bottom: 0; }
 .saved-people .who { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .saved-people .who b { font: 500 14px/1.4 var(--font-mono); }
 .saved-people .who span { color: var(--muted); }
-.saved-people button { padding: 6px 10px; font-size: 13px; flex: none; }
+.saved-people button { padding: 7px 10px; font-size: 13px; flex: none; }
 .saved-add { display: flex; flex-wrap: wrap; gap: 8px; }
 .saved-add input { flex: 1 1 140px; min-width: 0; }
-.saved-msg { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.saved-msg { margin: 0; font-size: 13px; font-weight: 700; min-height: 1.2em; }
 .saved-msg.error { color: var(--bad); }
+
+/* ---------- Results ---------- */
 .progress { display: grid; gap: 6px; }
-.bar { height: 6px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
-.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.bar { height: 10px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--fam-admin), var(--fam-consultant), var(--fam-ai), var(--fam-developer), var(--fam-architect)); transition: width .2s; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .results { min-width: 0; }
 .results > * + * { margin-top: 14px; }
-.results-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; position: relative; }
-.results-head h2 { font: 700 24px/1.2 var(--font-display); margin: 0; }
-.summary { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 14px; }
-.summary b { color: var(--fg); font-variant-numeric: tabular-nums; }
-.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.results-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; position: relative; }
+.results-head h2 { font: 900 clamp(28px, 3.4vw, 38px)/1.15 var(--font-display); letter-spacing: -.02em; margin: 0; }
+.filter-btn { display: inline-flex; align-items: center; gap: 8px; }
+.filter-btn svg { width: 16px; height: 16px; }
+.filter-btn[aria-expanded="true"], .filter-btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.filter-btn .count { background: var(--coral); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; font-size: 12px; padding: 0 6px; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.summary b { color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 800; }
+.table-box { overflow-x: auto; border: 3px solid var(--edge); border-radius: var(--radius); background: var(--surface); }
 table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 14px; }
 td.blank { color: var(--muted); }
 td.agentblazer { white-space: nowrap; }
@@ -161,86 +280,95 @@ td.agentblazer { white-space: nowrap; }
 .certlist input:disabled { opacity: .6; }
 .certlist label:has(input:disabled) { cursor: default; }
 .certlist label:has(input:disabled):hover { background: none; }
-th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font: 600 12px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--sunken); }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 2px solid var(--sunken); vertical-align: top; }
+th { font: 800 12px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .07em; color: var(--fg); background: var(--sunken); border-bottom: 3px solid var(--edge); }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Sortable headers: the whole label is a button; the arrow shows the active sort */
 th button {
   all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center;
   font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; border-radius: 4px;
 }
-th button:hover { color: var(--fg); }
-th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th button:hover { color: var(--accent); }
+th button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 th button::after { content: "↕"; opacity: .35; font-size: 11px; }
-th[aria-sort="ascending"] button, th[aria-sort="descending"] button { color: var(--fg); }
 th[aria-sort="ascending"] button::after { content: "▲"; opacity: 1; font-size: 9px; }
 th[aria-sort="descending"] button::after { content: "▼"; opacity: 1; font-size: 9px; }
-.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.filters .grow { flex: 1 1 220px; min-width: 0; font-family: var(--font-body); }
-.filters > label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 500; }
+/* The filter panel opens from the Filter button */
+.filters { display: grid; gap: 16px; background: var(--sunken); border-radius: var(--radius); padding: 22px; animation: pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.filters:not(.open) { display: none; }
+.filters .line { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.filters .grow { flex: 1 1 260px; min-width: 0; }
+.filters .k { font-weight: 800; margin-right: 2px; }
+.filters .line > label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; }
+.quick { border-radius: 999px; padding: 10px 16px; font-size: 14px; }
+.quick[aria-pressed="true"] { background: var(--sun); color: var(--on-sun); border-color: var(--edge); box-shadow: 3px 3px 0 var(--shadow); }
 /* Cert picker: a <details> popover with a searchable checklist */
 .certpick { position: relative; }
 .certpick > summary {
   list-style: none; display: inline-flex; gap: 8px; align-items: center; cursor: pointer;
-  font: 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  font: 700 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
+  border: 2px solid var(--edge); border-radius: 14px; padding: 10px 14px;
 }
 .certpick > summary::-webkit-details-marker { display: none; }
-.certpick > summary .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.certpick > summary .k { font-size: 14px; color: var(--fg); font-weight: 800; }
 .certpick > summary svg { width: 12px; height: 12px; color: var(--muted); transition: transform .15s ease-out; }
 .certpick[open] > summary svg { transform: rotate(180deg); }
-.certpick.on > summary { border-color: var(--accent); background: var(--accent-soft); }
+.certpick.on > summary { background: var(--sun); color: var(--on-sun); }
+.certpick.on > summary .k { color: var(--on-sun); }
 .certpanel {
-  position: absolute; z-index: 10; top: calc(100% + 6px); right: 0; width: min(400px, calc(100vw - 32px));
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: 0 10px 28px -8px rgb(16 34 24 / .22); padding: 12px; display: grid; gap: 10px;
+  position: absolute; z-index: 10; top: calc(100% + 8px); right: 0; width: min(400px, calc(100vw - 32px));
+  background: var(--surface); border: 3px solid var(--edge); border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--shadow); padding: 14px; display: grid; gap: 10px;
 }
-.certpanel input[type="search"] { width: 100%; font-family: var(--font-body); }
-.mode { display: grid; grid-template-columns: 1fr 1fr; background: var(--sunken); border-radius: 8px; padding: 3px; font-size: 13px; }
+#certPick .certpanel { left: 0; right: auto; }
+.certpanel input[type="search"] { width: 100%; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; background: var(--sunken); border-radius: 12px; padding: 3px; font-size: 13px; }
 .mode label { display: block; position: relative; cursor: pointer; }
 .mode input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.mode span { display: block; text-align: center; padding: 6px 10px; border-radius: 6px; color: var(--muted); font-weight: 500; }
-.mode input:checked + span { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(16 34 24 / .12); }
-.mode input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mode span { display: block; text-align: center; padding: 7px 10px; border-radius: 10px; color: var(--muted); font-weight: 700; }
+.mode input:checked + span { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(11 31 68 / .16); }
+.mode input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 1px; }
 .certlist { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; display: grid; }
 .certlist label {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
-  padding: 7px 6px; border-radius: 6px; cursor: pointer; font-weight: 400; font-size: 13.5px; line-height: 1.35;
+  padding: 7px 6px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; line-height: 1.35;
 }
 .certlist label:hover { background: var(--sunken); }
 .certlist input { accent-color: var(--accent); margin: 2px 0 0; }
 .certlist .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
 .certlist .none { padding: 10px 6px; color: var(--muted); font-size: 13px; }
-.certactive { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 400; cursor: pointer; }
+.certactive { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer; }
 .certactive input { accent-color: var(--accent); margin: 0; }
 #certPickLabel { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.certfoot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.certfoot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); border-top: 2px solid var(--sunken); padding-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 700; }
 .chip {
-  display: inline-flex; gap: 6px; align-items: center; padding: 5px 8px 5px 10px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--fg); border: 1px solid transparent; font: 500 12.5px/1.2 var(--font-body);
+  display: inline-flex; gap: 6px; align-items: center; padding: 6px 9px 6px 12px; border-radius: 999px;
+  background: var(--sun); color: var(--on-sun); border: 2px solid var(--edge); font: 700 12.5px/1.2 var(--font-body);
 }
-.chip:hover { background: var(--accent-soft); border-color: var(--accent); }
-.chip svg { width: 10px; height: 10px; color: var(--muted); }
+.chip:hover { background: var(--sun); filter: brightness(1.05); }
+.chip svg { width: 10px; height: 10px; }
 table.recent { min-width: 0; }  /* five columns: it can fit a phone screen without the main table's minimum */
 .recent td[data-col="earned"] { white-space: nowrap; color: var(--muted); }
-.recent td[data-col="cert"] { font-weight: 500; }
-.pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.recent td[data-col="cert"] { font-weight: 700; }
+.recent .famdot { display: inline-block; width: 11px; height: 12px; margin-right: 8px; vertical-align: -1px; }
+.pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted); font-weight: 700; }
 .pager span { font-variant-numeric: tabular-nums; }
 .legend { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); }
-.legend b { color: var(--fg); font-weight: 600; margin-right: 4px; }
+.legend b { color: var(--fg); font-weight: 800; margin-right: 4px; }
 th abbr { text-decoration: none; cursor: inherit; }
 .filters select {
-  font: 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 200px;
+  font: 700 14px/1.3 var(--font-body); color: var(--fg); background: var(--surface);
+  border: 2px solid var(--edge); border-radius: 12px; padding: 9px 10px; max-width: 200px;
 }
-.filters select.on { border-color: var(--accent); background: var(--accent-soft); }
-.filters select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filters select.on { background: var(--sun); color: var(--on-sun); }
+.filters select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 680px) {
-  .filters > label { flex: 1 1 100%; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); }
+  .filters { padding: 16px; }
+  .filters .line > label { flex: 1 1 100%; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); }
   .certpick { flex: 1 1 100%; }
   .certpick > summary { width: 100%; }
-  .certpanel { left: 0; width: auto; }
+  .certpanel, #certPick .certpanel { left: 0; right: auto; width: auto; max-width: calc(100vw - 32px); }
   .filters select { max-width: none; }
   /* The Columns picker sits with the CSV buttons, so it keeps its own size */
   .colpick { flex: 0 0 auto; }
@@ -249,58 +377,101 @@ th abbr { text-decoration: none; cursor: inherit; }
   .colpick { position: static; }
   .colpick .certpanel { left: 0; right: 0; width: auto; }
 }
-button.link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; }
-button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; font-weight: 800; }
+button.link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 tbody tr:last-child td { border-bottom: none; }
-td.num b { font: 600 18px/1 var(--font-display); }
+tbody tr:hover td { background: color-mix(in srgb, var(--sunken) 45%, transparent); }
+td.num b { font: 900 20px/1 var(--font-display); }
 .who { display: grid; gap: 2px; }
-.who .name { font-weight: 600; }
+.who .name { font-weight: 800; }
 .who .handle { font: 12.5px/1.3 var(--font-mono); color: var(--muted); }
-details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.ab-pill { display: inline-block; background: var(--sun); color: var(--on-sun); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 12.5px; }
+.minihex { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; max-width: 160px; }
+.minihex i { width: 9px; height: 10px; }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 700; }
 details ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .date { color: var(--muted); font: 12px var(--font-mono); margin-left: 6px; white-space: nowrap; }
-.pill { font: 600 11px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+.pill { font: 800 11px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
 /* inline-block lets a long line wrap between the title, pill and dates instead of overflowing */
 details li .date, details li .pill { display: inline-block; }
 td.details { min-width: 300px; }
 .pill.active { background: var(--ok-soft); color: var(--ok); }
 .pill.other { background: var(--warn-soft); color: var(--warn); }
 .pill.expired { background: var(--bad-soft); color: var(--bad); }
-.err-text { color: var(--bad); font-size: 13px; }
+.err-text { color: var(--bad); font-size: 13px; font-weight: 600; }
 .due { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-.due-soon, .date.due-soon { color: var(--bad); font-weight: 700; }
+.due-soon, .date.due-soon { color: var(--bad); font-weight: 800; }
 .pending { color: var(--muted); font-size: 13px; }
-.empty { padding: 28px 14px; text-align: center; color: var(--muted); }
-footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.empty { padding: 32px 14px; text-align: center; color: var(--muted); font-weight: 700; }
+footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .confetti, .tree .tw { display: none; }
+  .tree .hex, .tree .hex.new, .tree .star, .fb, .filters, .tree.placeholder .hex { animation: none; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="title-row">
-      <h1>Trailblazer Cert Counter</h1>
+      <h1><svg viewBox="0 0 30 32" aria-hidden="true"><path d="M15 0 L30 8 L30 24 L15 32 L0 24 L0 8Z" fill="#FFC93C"/><path d="M15 8 L17.5 13.5 L23 14 L19 18 L20 24 L15 21 L10 24 L11 18 L7 14 L12.5 13.5Z" fill="#0B1F44"/></svg>Trailblazer Cert Counter</h1>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#fresh" id="navFresh" hidden>Fresh badges</a>
+        <a href="#results">Everyone</a>
+        <a href="#oneTitle">Look up</a>
+      </nav>
+      <button type="button" class="cta" id="ctaUpload">Upload roster</button>
       <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">
         <svg id="themeMoon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         <svg id="themeSun" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         <span id="themeLabel">Dark mode</span>
       </button>
     </div>
-    <p>Count the Salesforce certifications on public Trailblazer profiles. Look up one handle, or upload a file of handles to check them all.</p>
   </header>
 
-  <div class="inputs">
-    <section class="card" aria-labelledby="oneTitle">
-      <h2 id="oneTitle">Look up one Trailblazer</h2>
-      <form class="single" id="singleForm">
-        <input type="text" id="handleInput" aria-label="Trailhead handle or profile link" placeholder="handle or profile link" autocomplete="off" spellcheck="false">
-        <button class="primary" type="submit" id="submitBtn">Submit</button>
-      </form>
-      <p class="hint">The handle is the last part of the profile link: salesforce.com/trailblazer/<b>handle</b></p>
-    </section>
+  <!-- The team summary: every cert the list holds, stacked into a mountain of hexes coloured by cert family -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="confetti" aria-hidden="true">
+      <i style="left: 8%; background: #FFC93C; animation-delay: -1s"></i>
+      <i style="left: 22%; background: #FF6B57; animation-delay: -3.4s; animation-duration: 7s"></i>
+      <i style="left: 47%; background: #0176D3; animation-delay: -2.2s"></i>
+      <i style="left: 63%; background: #2BB673; animation-delay: -4.6s; animation-duration: 8s"></i>
+      <i style="left: 81%; background: #FFC93C; animation-delay: -.4s; animation-duration: 5.5s"></i>
+      <i style="left: 93%; background: #7F56D9; animation-delay: -5s"></i>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-pill" id="heroPill">Count the certifications on public Trailblazer profiles</div>
+      <h2 class="hero-title" id="heroTitle">Every badge. One mountain.</h2>
+      <p class="hero-text" id="heroText">Upload a roster of Trailhead handles, or look up one person. Every certification they hold stacks up here, coloured by cert family.</p>
+      <ul class="fam-legend" id="famLegend" aria-label="Cert families"></ul>
+    </div>
+    <div class="hero-art">
+      <div class="tree placeholder" id="tree" role="img" aria-label="Your team's badge mountain appears here once a list is checked"></div>
+    </div>
+  </section>
 
-    <section class="card" aria-labelledby="listTitle">
-      <h2 id="listTitle">Check a list</h2>
+  <section class="stats" id="stats" aria-label="Team summary" hidden>
+    <div class="stat" style="--sc: var(--shadow)"><div class="k">Certifications</div><div class="v" id="statCerts">0</div></div>
+    <div class="stat" style="--sc: var(--fam-admin)"><div class="k">Certified people</div><div class="v" id="statPeople">0</div></div>
+    <div class="stat" style="--sc: var(--fam-developer)"><div class="k">Agentblazers</div><div class="v" id="statAgentblazers">0</div></div>
+    <div class="stat" style="--sc: var(--fam-architect)"><div class="k">Last 30 days</div><div class="v" id="statFresh">0</div></div>
+  </section>
+
+  <!-- Every cert earned in the last 30 days, with special moments called out -->
+  <section class="fresh" id="fresh" aria-labelledby="freshTitle" hidden>
+    <div class="section-head">
+      <h2 id="freshTitle">Fresh badges</h2>
+      <span class="sub" id="freshSub"></span>
+    </div>
+    <ul class="fresh-grid" id="freshGrid" aria-label="Certifications earned in the last 30 days"></ul>
+    <p class="fresh-empty" id="freshEmpty" hidden>No new badges in the last 30 days. The next one gets the confetti.</p>
+    <div class="fresh-more" id="freshMoreBox" hidden><button type="button" class="chunky" id="freshMore" aria-expanded="false"></button></div>
+  </section>
+
+  <div class="inputs">
+    <section class="card roster" aria-labelledby="listTitle">
+      <h2 id="listTitle">Drop a roster</h2>
       <div class="drop" id="drop">
         <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Upload an Excel or CSV file of Trailhead handles">
         <span id="dropText">Drop an Excel (.xlsx) or CSV file here, or <b>click to choose</b>. A column named <b>handle</b> or <b>profileId</b> is used if there is one; otherwise the first column. LDR (or Leader), BU and email columns are added to the results.</span>
@@ -327,13 +498,26 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
         </fieldset>
       </div>
     </section>
+
+    <section class="card lookup" aria-labelledby="oneTitle">
+      <h2 id="oneTitle">Look up one Trailblazer</h2>
+      <form class="single" id="singleForm">
+        <input type="text" id="handleInput" aria-label="Trailhead handle or profile link" placeholder="handle or profile link" autocomplete="off" spellcheck="false">
+        <button class="go" type="submit" id="submitBtn">Submit</button>
+      </form>
+      <p class="hint">The handle is the last part of the profile link: salesforce.com/trailblazer/<b>handle</b></p>
+    </section>
   </div>
 
-  <section class="results" aria-labelledby="rTitle">
+  <section class="results" id="results" aria-labelledby="rTitle">
     <div class="results-head">
-      <h2 id="rTitle">Results</h2>
+      <h2 id="rTitle">Everyone's badges</h2>
       <div class="row">
         <button id="stopBtn" hidden>Stop</button>
+        <button type="button" class="filter-btn" id="filterToggle" aria-expanded="false" aria-controls="filters" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4.5 8h7M7 13h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Filter <span class="count" id="filterCount" hidden></span>
+        </button>
         <button type="button" id="viewToggle" aria-pressed="false" disabled>Recent certs</button>
         <details class="certpick colpick" id="colPick">
           <summary><span class="k">Columns</span> <span id="colPickLabel">All</span>
@@ -345,38 +529,50 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
           </div>
         </details>
         <button id="copyCsv" disabled>Copy CSV</button>
-        <button id="downloadCsv" disabled>Download CSV</button>
+        <button class="primary" id="downloadCsv" disabled>Download CSV</button>
       </div>
     </div>
     <div class="progress" id="progress" hidden>
       <div class="bar"><span id="barFill"></span></div>
     </div>
     <div class="status" id="status" aria-live="polite"></div>
-    <div class="summary" id="summary"></div>
+    <!-- The Filter button opens this panel: search, quick chips, the dropdowns and the cert picker -->
     <div class="filters" id="filters" hidden>
-      <input type="search" id="filterText" class="grow" placeholder="Search name, handle, employer, role…" aria-label="Filter results" autocomplete="off" spellcheck="false">
-      <label>Employer <select id="filterEmployer"></select></label>
-      <label>Role <select id="filterRole"></select></label>
-      <label>Relationship <select id="filterRelationship"></select></label>
-      <label id="filterLeaderLabel" hidden>LDR <select id="filterLeader"></select></label>
-      <label id="filterBULabel" hidden>BU <select id="filterBU"></select></label>
-      <details class="certpick" id="certPick">
-        <summary><span class="k">Certifications</span> <span id="certPickLabel">Any</span>
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </summary>
-        <div class="certpanel">
-          <input type="search" id="certSearch" placeholder="Find a certification…" aria-label="Find a certification" autocomplete="off" spellcheck="false">
-          <div class="mode" role="radiogroup" aria-label="Show people who hold">
-            <label><input type="radio" name="certMode" value="any" checked><span>Any selected</span></label>
-            <label><input type="radio" name="certMode" value="all"><span>All selected</span></label>
+      <div class="line">
+        <input type="search" id="filterText" class="grow" placeholder="Search name, handle, employer, role…" aria-label="Filter results" autocomplete="off" spellcheck="false">
+        <button type="button" id="clearFilters">Clear filters</button>
+      </div>
+      <div class="line" id="quickChips" role="group" aria-labelledby="quickLabel">
+        <span class="k" id="quickLabel">Show only</span>
+        <button type="button" class="quick" data-quick="agentblazer" aria-pressed="false">Agentblazers</button>
+        <button type="button" class="quick" data-quick="recent" aria-pressed="false">Earned in last 30 days</button>
+        <button type="button" class="quick" data-quick="has" aria-pressed="false">Has certs</button>
+        <button type="button" class="quick" data-quick="none" aria-pressed="false">No certs yet</button>
+      </div>
+      <div class="line">
+        <label>Employer <select id="filterEmployer"></select></label>
+        <label>Role <select id="filterRole"></select></label>
+        <label>Relationship <select id="filterRelationship"></select></label>
+        <label id="filterLeaderLabel" hidden>LDR <select id="filterLeader"></select></label>
+        <label id="filterBULabel" hidden>BU <select id="filterBU"></select></label>
+        <details class="certpick" id="certPick">
+          <summary><span class="k">Certifications</span> <span id="certPickLabel">Any</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="certpanel">
+            <input type="search" id="certSearch" placeholder="Find a certification…" aria-label="Find a certification" autocomplete="off" spellcheck="false">
+            <div class="mode" role="radiogroup" aria-label="Show people who hold">
+              <label><input type="radio" name="certMode" value="any" checked><span>Any selected</span></label>
+              <label><input type="radio" name="certMode" value="all"><span>All selected</span></label>
+            </div>
+            <label class="certactive"><input type="checkbox" id="certActiveOnly"> Active certifications only</label>
+            <ul class="certlist" id="certList" aria-label="Certifications"></ul>
+            <div class="certfoot"><span id="certCount"></span><button type="button" class="link" id="certClear">Clear selection</button></div>
           </div>
-          <label class="certactive"><input type="checkbox" id="certActiveOnly"> Active certifications only</label>
-          <ul class="certlist" id="certList" aria-label="Certifications"></ul>
-          <div class="certfoot"><span id="certCount"></span><button type="button" class="link" id="certClear">Clear selection</button></div>
-        </div>
-      </details>
-      <button type="button" id="clearFilters">Clear filters</button>
+        </details>
+      </div>
     </div>
+    <div class="summary" id="summary"></div>
     <div class="chips" id="certChips" hidden></div>
     <p class="legend" id="legend" hidden></p>
     <div class="table-box" id="mainBox">
@@ -430,6 +626,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     THEME_KEY, currentTheme, otherTheme, agentblazerText, COLUMNS, COLUMNS_KEY, hiddenColumns,
     parseCsv, peopleFromTable, LEGEND, csvLegend, LIST_FIELDS, recentCerts, pageOf, earnedText, recentCsv, LIST_COLUMNS, LIST_FILTER_FIELDS, listFieldsPresent, displayName,
     MAX_HANDLES, SAVED_LIST_KEY, savedListRecord, readSavedList, savedListText, addToSavedList, removeFromSavedList,
+    FAMILIES, certFamily, teamStats, hexTree, freshBadges,
   } from "./core.js";
   import { readXlsx } from "./xlsx.js";
   // Each row's cells, left to right, by column key (Trailblazer is "name" and can't be hidden)
@@ -446,6 +643,9 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
   let optionsKey = "";  // the dropdown choices last drawn, so they're only rebuilt when they change
   let view = "all";     // "all": one row per person; "recent": one row per certification earned, newest first
   let recentPage = 1;
+  let teamLabel = "";   // the file name or handle the current results came from, for the hero
+  let filterOpen = false;  // the Filter button's panel
+  let freshAll = false;    // the Fresh badges wall shows everyone, not just the newest few
 
   // people: [{ handle, name?, leader?, bu?, email? }]. Only the handle is looked up; the rest stays with the row
   async function run(people, label) {
@@ -454,6 +654,8 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     const fromList = people.map((p) => ({ fileName: p.name || null, leader: p.leader || null, bu: p.bu || null, email: p.email || null }));
     rows = handles.map((h, i) => ({ handle: h, pending: true, ...fromList[i] }));
     recentPage = 1;
+    teamLabel = handles.length > 1 ? label : handles[0];
+    freshAll = false;
     resetFilters();
     let done = 0;
     const many = handles.length > 1;
@@ -463,6 +665,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     setStatus(many ? "Checking " + handles.length + " profiles from " + label + "…" : "Looking up " + handles[0] + "…");
     updateProgress(0, handles.length);
     render();
+    renderTeam();
 
     let next = 0;
     async function worker() {
@@ -498,6 +701,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     $("progress").hidden = true;
     setStatus(message);
     render();
+    renderTeam();
   }
 
   function setBusy(busy) {
@@ -519,8 +723,13 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     $("barFill").style.width = (total ? Math.round((done / total) * 100) : 0) + "%";
   }
 
-  function noFilters() { return { text: "", employer: "", role: "", relationship: "", leader: "", bu: "", certs: [], certMode: "any", activeOnly: false }; }
-  function filtersOn() { return Boolean(filters.text.trim() || [...FILTER_FIELDS, ...LIST_FILTER_FIELDS].some((f) => filters[f]) || filters.certs.length); }
+  function noFilters() { return { text: "", employer: "", role: "", relationship: "", leader: "", bu: "", certs: [], certMode: "any", activeOnly: false, quick: [] }; }
+  function filtersOn() { return activeFilterCount() > 0; }
+  // How many filters are on, for the badge on the Filter button (the picked certs count as one)
+  function activeFilterCount() {
+    return (filters.text.trim() ? 1 : 0) + [...FILTER_FIELDS, ...LIST_FILTER_FIELDS].filter((f) => filters[f]).length +
+      (filters.certs.length ? 1 : 0) + filters.quick.length;
+  }
   // What the table shows, and what the totals line and CSV export cover
   function visibleRows() { return sortRows(filterRows(rows, filters), sort); }
 
@@ -600,6 +809,8 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     const tb = $("tbody"); tb.textContent = "";
     const sum = $("summary"); sum.textContent = "";
     $("filters").hidden = !rows.length;
+    showFilterButton();
+    renderStats();
     updateListColumns();
     updateSortHeaders();
     if (!rows.length) {
@@ -647,7 +858,9 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
       h.target = "_blank"; h.rel = "noopener"; h.textContent = e.handle;
       w.append(n, h); cell("name", w);
       for (const f of ["leader", "bu"]) { const td = cell(f, e[f] || "–"); if (!e[f]) td.className = "blank"; }
-      cell("cert", e.title);
+      const dot = document.createElement("span"); dot.className = "famdot hex-shape"; dot.setAttribute("aria-hidden", "true");
+      dot.style.background = FAMILY_COLOR[certFamily(e.title)];
+      cell("cert", dot, e.title);
       cell("earned", earnedText(e.dateCompleted));
       body.appendChild(tr);
     }
@@ -714,6 +927,12 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     const h = document.createElement("a"); h.className = "handle"; h.href = "https://www.salesforce.com/trailblazer/" + encodeURIComponent(r.handle);
     h.target = "_blank"; h.rel = "noopener"; h.textContent = r.handle;
     w.append(n, h); who.appendChild(w);
+    // One small hex per cert, in its family's colour
+    if (!r.pending && !r.error && Array.isArray(r.certs) && r.certs.length) {
+      const strip = document.createElement("div"); strip.className = "minihex"; strip.setAttribute("aria-hidden", "true");
+      for (const c of r.certs) { const i = document.createElement("i"); i.className = "hex-shape"; i.style.background = FAMILY_COLOR[certFamily(c.title)]; i.title = c.title; strip.appendChild(i); }
+      w.appendChild(strip);
+    }
     // From the uploaded list, so known even while the lookup is still running
     const fromList = LIST_FIELDS.map((f) => {
       const c = document.createElement("td");
@@ -775,7 +994,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     const ab = document.createElement("td"); ab.className = "agentblazer";
     const abText = agentblazerText(r.agentblazer);
     if (abText) {
-      ab.textContent = abText;
+      const pill = document.createElement("span"); pill.className = "ab-pill"; pill.textContent = abText; ab.appendChild(pill);
       const earned = formatDate(r.agentblazer.completedAt.slice(0, 10));
       if (earned) ab.title = "Earned " + earned;
     } else { ab.classList.add("blank"); ab.textContent = r.pending ? "…" : "–"; }
@@ -783,6 +1002,144 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
     [...tr.children].forEach((td, i) => { td.dataset.col = CELL_COLS[i]; });
     return tr;
   }
+
+  // ---------- Badge parade: the hero mountain, the stat cards and the Fresh badges wall ----------
+  const FAMILY_COLOR = Object.fromEntries(FAMILIES.map((f) => [f.key, "var(--fam-" + f.key + ")"]));
+  const FRESH_SHOWN = 8;  // cards on the wall before "Show all"
+  const plural = (n, one, many) => n.toLocaleString("en-US") + " " + (n === 1 ? one : many);
+  const shortDate = (d) => (formatDate(d) || "").replace(/, \d{4}$/, "");
+
+  // The stat cards follow every answer during a run
+  function renderStats() {
+    const s = teamStats(rows);
+    $("stats").hidden = !s.found;
+    $("statCerts").textContent = s.certs.toLocaleString("en-US");
+    $("statPeople").textContent = s.certified.toLocaleString("en-US");
+    $("statAgentblazers").textContent = s.agentblazers.toLocaleString("en-US");
+    $("statFresh").textContent = s.fresh ? "+" + s.fresh.toLocaleString("en-US") : "0";
+  }
+
+  // The hero, the mountain and the wall are drawn when a run starts and when it ends, not on every answer,
+  // so the hexes drop in once instead of jumping about while profiles arrive
+  function renderTeam() {
+    const s = teamStats(rows);
+    const running = rows.some((r) => r.pending);
+    const has = s.found > 0 && !running;
+    $("heroPill").textContent = running ? "Checking " + plural(rows.length, "profile", "profiles") + "…"
+      : has ? teamLabel + " · " + plural(s.people, "Trailblazer", "Trailblazers") : "Count the certifications on public Trailblazer profiles";
+    $("heroTitle").textContent = has ? plural(s.certs, "badge.", "badges.") + " One mountain." : running ? "Counting badges…" : "Every badge. One mountain.";
+    const t = hexTree(s);
+    $("heroText").textContent = !has ? "Upload a roster of Trailhead handles, or look up one person. Every certification they hold stacks up here, coloured by cert family."
+      : !s.certs ? "No certifications on these profiles yet. Their first one will start the mountain."
+      : (t.exact ? "Every hex is one certification" : "Every hex is a slice of the team's certifications") + ", coloured by cert family." +
+        (s.fresh ? " The sparkling ones were earned in the last 30 days." : "");
+    const legend = $("famLegend"); legend.textContent = "";
+    for (const f of FAMILIES) {
+      const li = document.createElement("li");
+      const sw = document.createElement("span"); sw.className = "sw hex-shape"; sw.style.background = FAMILY_COLOR[f.key];
+      li.append(sw, f.label);
+      if (has) { const n = document.createElement("span"); n.className = "n"; n.textContent = s.families[f.key].toLocaleString("en-US"); li.append(" ", n); }
+      legend.appendChild(li);
+    }
+    drawTree(has ? t : null, s);
+    $("fresh").hidden = !has; $("navFresh").hidden = !has;
+    if (has) drawFresh(freshBadges(rows));
+  }
+
+  // Hexes are placed on a 528 by 512 grid and positioned in percent, so the mountain scales with its box.
+  // With no data, a faint sample mountain breathes in its place (never grey: the same family colours).
+  function drawTree(t, s) {
+    const el = $("tree"); el.textContent = "";
+    const placeholder = !t || !t.hexes.length;
+    el.classList.toggle("placeholder", placeholder);
+    const hexes = placeholder ? hexTree({ families: { admin: 30, developer: 18, consultant: 14, ai: 10, architect: 6 }, freshFamilies: {} }).hexes : t.hexes;
+    const W = 528, H = 512, R = Math.max(...hexes.map((h) => h.row)) + 1;
+    const k = Math.min(2, 12 / R), hw = 40 * k, hh = 44 * k, sx = 44 * k, sy = 38 * k;
+    const pct = (v, of) => (v / of * 100).toFixed(3) + "%";
+    const yOf = (row) => H - 12 - hh - (R - 1 - row) * sy;
+    let sparks = 0;
+    hexes.forEach((h, n) => {
+      const x = (W - h.rowLength * sx) / 2 + (sx - hw) / 2 + h.col * sx, y = yOf(h.row);
+      const d = document.createElement("div");
+      d.className = "hex hex-shape" + (h.fresh ? " new" : "");
+      Object.assign(d.style, { left: pct(x, W), top: pct(y, H), width: pct(hw, W), height: pct(hh, H), background: FAMILY_COLOR[h.family],
+        animationDelay: placeholder ? -(n % 9) * 0.35 + "s" : (n * 0.03).toFixed(2) + "s" + (h.fresh ? ", " + (1.6 + (n % 5) * 0.3).toFixed(1) + "s" : "") });
+      el.appendChild(d);
+      if (h.fresh && sparks < 8) {
+        sparks++;
+        const tw = document.createElement("div"); tw.className = "tw";
+        Object.assign(tw.style, { left: pct(x + hw / 2, W), top: pct(y + 2, H), animationDelay: (1.5 + (n % 5) * 0.3).toFixed(1) + "s" });
+        el.appendChild(tw);
+      }
+    });
+    const ks = Math.min(k, 1.3);
+    el.insertAdjacentHTML("afterbegin", '<svg class="star" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 2 L34 20 L54 20 L38 32 L44 52 L28 40 L12 52 L18 32 L2 20 L22 20Z" fill="#FFC93C" stroke="#0B1F44" stroke-width="3" stroke-linejoin="round"/></svg>');
+    Object.assign(el.firstChild.style, { width: pct(56 * ks, W), left: pct(W / 2 - 28 * ks, W), top: pct(yOf(0) - 50 * ks, H) });
+    const chip = document.createElement("div"); chip.className = "tree-chip";
+    chip.textContent = placeholder ? "Your team's mountain grows here" : t.exact ? "1 hex = 1 cert" : "1 hex ≈ " + Math.round(t.perHex) + " certs · always " + hexes.length + " hexes";
+    el.appendChild(chip);
+    el.setAttribute("aria-label", placeholder ? "Your team's badge mountain appears here once a list is checked"
+      : "A mountain of " + plural(hexes.length, "hexagon badge", "hexagon badges") + " coloured by cert family: " +
+        FAMILIES.filter((f) => s.families[f.key]).map((f) => f.label + " " + s.families[f.key]).join(", "));
+  }
+
+  function drawFresh(list) {
+    $("freshSub").textContent = "Every cert earned in the last 30 days" + (list.length ? " · " + list.length + " so far" : "");
+    $("freshEmpty").hidden = list.length > 0;
+    const grid = $("freshGrid"); grid.textContent = ""; grid.hidden = !list.length;
+    const shown = freshAll ? list : list.slice(0, FRESH_SHOWN);
+    shown.forEach((e, i) => {
+      const li = document.createElement("li");
+      const big = e.moments.length > 0;
+      li.className = "fb" + (big ? " big" : "");
+      li.style.animationDelay = Math.min(i, 12) * 0.06 + "s";
+      li.style.setProperty("--fc", FAMILY_COLOR[e.family]);
+      const badge = document.createElement("span"); badge.className = "badge hex-shape"; badge.style.background = FAMILY_COLOR[e.family];
+      badge.setAttribute("aria-hidden", "true");
+      const body = document.createElement("div"); body.style.minWidth = "0";
+      if (big) {
+        const tags = document.createElement("div"); tags.className = "tags";
+        for (const m of e.moments) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = m; tags.appendChild(tg); }
+        body.appendChild(tags);
+      }
+      const title = document.createElement("div"); title.className = "t"; title.textContent = e.title;
+      const who = document.createElement("div"); who.className = "w"; who.textContent = e.name + " · " + shortDate(e.dateCompleted);
+      body.append(title, who);
+      li.append(badge, body);
+      grid.appendChild(li);
+    });
+    $("freshMoreBox").hidden = list.length <= FRESH_SHOWN;
+    $("freshMore").textContent = freshAll ? "Show fewer" : "Show all " + list.length;
+    $("freshMore").setAttribute("aria-expanded", String(freshAll));
+  }
+  $("freshMore").addEventListener("click", () => { freshAll = !freshAll; drawFresh(freshBadges(rows)); });
+  $("ctaUpload").addEventListener("click", () => { if (!$("fileInput").disabled) $("fileInput").click(); });
+
+  // The Filter button: opens the panel, and its badge counts the filters that are on
+  function showFilterButton() {
+    const n = activeFilterCount();
+    const b = $("filterToggle");
+    b.disabled = !rows.length;
+    b.setAttribute("aria-expanded", String(filterOpen && !!rows.length));
+    b.classList.toggle("on", n > 0);
+    $("filterCount").hidden = !n; $("filterCount").textContent = n;
+    $("filters").classList.toggle("open", filterOpen);
+    for (const q of document.querySelectorAll("#quickChips [data-quick]")) q.setAttribute("aria-pressed", String(filters.quick.includes(q.dataset.quick)));
+  }
+  $("filterToggle").addEventListener("click", () => {
+    filterOpen = !filterOpen;
+    showFilterButton();
+    if (filterOpen) $("filterText").focus();
+  });
+  $("quickChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-quick]"); if (!b) return;
+    const key = b.dataset.quick, on = !filters.quick.includes(key);
+    // "Has certs" and "No certs yet" can't both be on
+    const clash = { has: "none", none: "has" }[key];
+    filters.quick = filters.quick.filter((q) => q !== key && (!on || q !== clash));
+    if (on) filters.quick.push(key);
+    filtersChanged();
+  });
 
   // Single handle
   $("singleForm").addEventListener("submit", (e) => {
@@ -1085,6 +1442,8 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
   });
   darkQuery.addEventListener("change", showTheme);
   showTheme();
+  renderTeam();
+  showFilterButton();
 </script>
 </body>
 </html>

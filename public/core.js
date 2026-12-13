@@ -263,6 +263,7 @@ export function filterRows(rows, filters = {}) {
       if (!want) continue;
       if (want === NOT_SET ? r[f] : r[f] !== want) return false;
     }
+    for (const q of filters.quick || []) if (QUICK_FILTERS[q] && !QUICK_FILTERS[q](r, filters.today)) return false;
     const certs = filters.certs || [];
     if (certs.length) {
       const held = heldTitles(r, filters.activeOnly);
@@ -504,4 +505,155 @@ export function removeFromSavedList(record, handle) {
   const h = String(handle || "").toLowerCase();
   const people = record.people.filter((p) => p.handle.toLowerCase() !== h);
   return people.length ? { ...record, people } : null;
+}
+
+// ---------- Badge parade: cert families, the hex mountain and the Fresh badges wall ----------
+
+// Every cert belongs to one family, which gives it its colour. The first rule that matches wins,
+// so "B2C Commerce Architect" is an Architect and "Data Cloud Consultant" a Consultant.
+// Anything no rule names (Administrator, App Builder, Associate, Business Analyst...) is Admin.
+export const FAMILIES = [
+  { key: "admin", label: "Admin" },
+  { key: "developer", label: "Developer" },
+  { key: "consultant", label: "Consultant" },
+  { key: "ai", label: "AI & Agentforce" },
+  { key: "architect", label: "Architect" },
+];
+const FAMILY_RULES = [
+  ["architect", /architect/i],
+  ["ai", /\bai\b|agentforce|einstein/i],
+  ["consultant", /consultant/i],
+  ["developer", /developer|javascript|devops|designer|mulesoft|heroku|omnistudio/i],
+];
+export function certFamily(title) {
+  const t = String(title || "");
+  for (const [key, re] of FAMILY_RULES) if (re.test(t)) return key;
+  return "admin";
+}
+
+export const FRESH_DAYS = 30;
+
+// Earned in the last 30 days (today included); certs with no real earned date never are
+export function isFresh(c, today = new Date()) {
+  const d = c && daysUntil(c.dateCompleted, today);
+  return d !== null && d !== undefined && d <= 0 && d > -FRESH_DAYS;
+}
+
+// The quick filters behind the Filter button's chips. Pending and failed rows match none of them.
+export const QUICK_FILTERS = {
+  agentblazer: (r) => Boolean(r.agentblazer) && !r.pending && !r.error,
+  recent: (r, today) => Boolean(certCounts(r)) && r.certs.some((c) => isFresh(c, today || new Date())),
+  has: (r) => Boolean(certCounts(r)) && r.certs.length > 0,
+  none: (r) => Boolean(certCounts(r)) && r.certs.length === 0,
+};
+
+// The team summary over found rows: every cert held (expired too, like the Certs column),
+// people with at least one, Agentblazers, certs earned in the last 30 days, and certs per family
+export function teamStats(rows, today = new Date()) {
+  const s = { people: 0, found: 0, certs: 0, certified: 0, agentblazers: 0, fresh: 0, families: {}, freshFamilies: {} };
+  for (const f of FAMILIES) { s.families[f.key] = 0; s.freshFamilies[f.key] = 0; }
+  for (const r of rows) {
+    s.people++;
+    if (!certCounts(r, today)) continue;
+    s.found++;
+    if (r.agentblazer) s.agentblazers++;
+    if (r.certs.length) s.certified++;
+    for (const c of r.certs) {
+      const fam = certFamily(c.title);
+      s.certs++; s.families[fam]++;
+      if (isFresh(c, today)) { s.fresh++; s.freshFamilies[fam]++; }
+    }
+  }
+  return s;
+}
+
+// Shares `slots` out in proportion to `counts` (largest remainder), giving every non-zero count at least one
+function shareOut(counts, slots) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (!total || slots <= 0) return counts.map(() => 0);
+  const exact = counts.map((c) => (c / total) * slots);
+  const out = exact.map(Math.floor);
+  let left = slots - out.reduce((a, b) => a + b, 0);
+  const order = exact.map((e, i) => i).sort((a, b) => (exact[b] - out[b]) - (exact[a] - out[a]) || counts[b] - counts[a]);
+  for (const i of order) { if (left <= 0) break; out[i]++; left--; }
+  // A family that holds certs always shows: take a hex from the biggest share to give it one
+  for (let i = 0; i < counts.length; i++) {
+    if (counts[i] && !out[i]) {
+      const big = out.indexOf(Math.max(...out));
+      if (out[big] > 1) { out[big]--; out[i]++; }
+    }
+  }
+  return out;
+}
+
+export const TREE_SLOTS = 78;  // 12 rows of 1 to 12: the mountain never grows past this, whatever the team's size
+
+// The hex mountain. Up to 78 certs, one hex each; past that, always 78 hexes, each a slice of the team's certs.
+// Families are stacked biggest at the base; within a family the fresh hexes come last, so they sit higher.
+// Returns { hexes: [{ row, col, rowLength, family, fresh }], perHex, exact } with rows counted from the peak (0).
+export function hexTree(stats) {
+  const fams = FAMILIES.map((f) => ({ key: f.key, n: stats.families[f.key] || 0, fresh: stats.freshFamilies[f.key] || 0 }))
+    .filter((f) => f.n > 0).sort((a, b) => b.n - a.n);
+  const total = fams.reduce((a, f) => a + f.n, 0);
+  if (!total) return { hexes: [], perHex: 0, exact: true };
+  const slots = Math.min(total, TREE_SLOTS);
+  const share = shareOut(fams.map((f) => f.n), slots);
+  // Base first: the sequence fills the bottom row, then upwards
+  const seq = [];
+  fams.forEach((f, i) => {
+    const freshHexes = f.fresh ? Math.min(share[i], Math.max(1, Math.round((f.fresh / f.n) * share[i]))) : 0;
+    for (let j = 0; j < share[i]; j++) seq.push({ family: f.key, fresh: j >= share[i] - freshHexes });
+  });
+  // Row lengths from the peak: 1, 2, 3...; a partial last row (fewer than 78 certs) is the base
+  const rows = [];
+  for (let left = slots, len = 1; left > 0; len++) { rows.push(Math.min(len, left)); left -= len; }
+  const hexes = [];
+  let n = 0;
+  for (let row = rows.length - 1; row >= 0; row--) {
+    for (let col = 0; col < rows[row]; col++) hexes.push({ row, col, rowLength: rows[row], ...seq[n++] });
+  }
+  return { hexes, perHex: total / slots, exact: total <= TREE_SLOTS };
+}
+
+// Round-number certs worth a party: 5th, 10th, 20th... 50th, then every 25th
+export function isMilestone(n) { return n === 5 || (n % 10 === 0 && n <= 50) || (n > 50 && n % 25 === 0); }
+function ordinal(n) {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+  return n + s;
+}
+
+// The Fresh badges wall: every cert earned in the last 30 days, newest first, each with its
+// special moments. "First cert ever" and "Nth cert" need every one of the person's certs to have
+// an earned date (otherwise the order is unknown); "First on the team" means nobody on the list
+// earned that cert before this person (the same day counts as a tie: both are first).
+export function freshBadges(rows, today = new Date()) {
+  const firstOnTeam = new Map();
+  for (const r of rows) {
+    if (!certCounts(r, today)) continue;
+    for (const c of r.certs) {
+      const t = parseDay(c.dateCompleted);
+      if (t !== null && (!firstOnTeam.has(c.title) || t < firstOnTeam.get(c.title))) firstOnTeam.set(c.title, t);
+    }
+  }
+  const out = [];
+  for (const r of rows) {
+    if (!certCounts(r, today)) continue;
+    const dated = r.certs.map((c, i) => ({ c, i, t: parseDay(c.dateCompleted) }));
+    const allDated = dated.every((d) => d.t !== null);
+    const order = allDated ? [...dated].sort((a, b) => a.t - b.t || a.i - b.i) : [];
+    for (const d of dated) {
+      if (!isFresh(d.c, today)) continue;
+      const moments = [];
+      if (allDated) {
+        const n = order.indexOf(d) + 1;
+        if (n === 1) moments.push("First cert ever");
+        else if (isMilestone(n)) moments.push(ordinal(n) + " cert");
+      }
+      if (firstOnTeam.get(d.c.title) === d.t && rows.length > 1) moments.push("First on the team");
+      out.push({ handle: r.handle, name: displayName(r) || r.handle, title: d.c.title, family: certFamily(d.c.title),
+        dateCompleted: d.c.dateCompleted, t: d.t, moments });
+    }
+  }
+  return out.sort((a, b) => b.t - a.t || b.moments.length - a.moments.length || collator.compare(a.name, b.name) || collator.compare(a.title, b.title))
+    .map(({ t, ...e }) => e);
 }

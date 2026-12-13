@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --use-system-ca dev-server.mjs",
     "deploy": "npx wrangler deploy",
-    "test": "node --test test/worker.test.js test/page.test.js test/totals.test.js test/sortfilter.test.js test/maintenance.test.js test/guard.test.js test/xlsx.test.js",
+    "test": "node --test test/worker.test.js test/page.test.js test/totals.test.js test/sortfilter.test.js test/maintenance.test.js test/guard.test.js test/xlsx.test.js test/badges.test.js",
     "test:live": "node --use-system-ca --test test/live.test.js",
     "test:browser": "node test/browser.check.mjs",
     "test:guard": "node scripts/test-guard.mjs --check",

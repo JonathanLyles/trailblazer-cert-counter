@@ -133,6 +133,10 @@ try {
   console.log(`run finished in ${Math.round((Date.now() - t0) / 1000)}s: ${await summary()}`);
   check(rows.length === N, `${N} rows shown`, `got ${rows.length}`);
   check(!(await evaluate(`document.getElementById('filters').hidden`)), 'filter bar shown after results');
+  // The filters live in a panel behind the Filter button; open it for the checks that measure or use them
+  check(await evaluate(`document.getElementById('filterToggle').disabled === false && !document.getElementById('filters').classList.contains('open')`), 'Filter button enabled after results, panel closed');
+  await evaluate(`document.getElementById('filterToggle').click()`);
+  check(await evaluate(`document.getElementById('filters').classList.contains('open') && document.getElementById('filterToggle').getAttribute('aria-expanded') === 'true'`), 'the Filter button opens the filter panel');
   check(!(await colShown('leader')) && !(await colShown('bu')) && !(await colShown('email')), 'a handles-only list hides the LDR, BU and Email columns again');
 
   const found = rows.filter((r) => num(r.total) !== null);
@@ -160,7 +164,7 @@ try {
   const layout = () => evaluate(`(() => {
     const box = document.querySelector('.table-box'), wrap = document.querySelector('.wrap').getBoundingClientRect();
     const edges = {};
-    for (const sel of ['.title-row', '.inputs', '.results-head', '.filters', '.table-box']) {
+    for (const sel of ['.title-row', '.hero', '.inputs', '.results-head', '.filters', '.table-box']) {
       const r = document.querySelector(sel).getBoundingClientRect(); edges[sel] = [Math.round(r.left), Math.round(r.right)];
     }
     return { view: document.documentElement.clientWidth, doc: document.documentElement.scrollWidth,
@@ -521,7 +525,7 @@ try {
     icons: b ? [...b.querySelectorAll('svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id) : [],
     attr: document.documentElement.dataset.theme ?? null, atBody: window.__themeAtBody ?? null,
     bg: getComputedStyle(document.body).backgroundColor }; })()`);
-  const LIGHT_BG = '#f5f7f4', DARK_BG = '#0f1612';
+  const LIGHT_BG = '#ffffff', DARK_BG = '#081327';
   const setDevice = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] });
 
   // On a light device with nothing saved: the page is light and the button offers dark mode
