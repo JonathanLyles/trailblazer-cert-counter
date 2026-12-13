@@ -136,6 +136,7 @@ try {
   // The filters live in a panel behind the Filter button; open it for the checks that measure or use them
   check(await evaluate(`document.getElementById('filterToggle').disabled === false && !document.getElementById('filters').classList.contains('open')`), 'Filter button enabled after results, panel closed');
   await evaluate(`document.getElementById('filterToggle').click()`);
+  await sleep(500); // let the panel's 0.45s pop animation finish: mid-animation it is scaled up to 1.05, so it measures wider than the table
   check(await evaluate(`document.getElementById('filters').classList.contains('open') && document.getElementById('filterToggle').getAttribute('aria-expanded') === 'true'`), 'the Filter button opens the filter panel');
   check(!(await colShown('leader')) && !(await colShown('bu')) && !(await colShown('email')), 'a handles-only list hides the LDR, BU and Email columns again');
 
@@ -584,9 +585,10 @@ try {
   await send('Emulation.setEmulatedMedia', { features: [] });
   await evaluate(`localStorage.removeItem('theme')`);
 
-  // Placeholder text uses the --muted colour rather than the browser's grey, which fell short of 4.5:1 contrast
+  // Placeholder text uses the --muted colour rather than the browser's grey, which fell short of 4.5:1 contrast.
+  // The handle box is white in both themes and sets its own --muted, so compare against the input's value, not the page's
   const ph = await evaluate(`(() => ({ color: getComputedStyle(document.getElementById('handleInput'), '::placeholder').color,
-    muted: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() }))()`);
+    muted: getComputedStyle(document.getElementById('handleInput')).getPropertyValue('--muted').trim() }))()`);
   check(cssColor(ph.color) === cssColor(ph.muted), 'input placeholder uses the --muted text colour', `${ph.color} vs ${ph.muted}`);
 
   // Choosing columns. Records data-hide-cols as soon as <body> exists, like the theme check above,
@@ -708,6 +710,8 @@ try {
   const throttled = xr.filter((r) => /HTTP 429/.test(r.details));
   if (throttled.length) console.log(`note: Trailhead rate-limited ${throttled.length} of ${xr.length} Excel-upload lookups (HTTP 429): ${throttled.map((r) => r.handle).join(', ')}`);
   check(await shown('th[data-col=leader]') && await shown('th[data-col=bu]') && await shown('th[data-col=email]'), 'Excel upload: Leader, BU and Email columns are shown');
+  // The reload above closed the Filter panel; open it so the dropdowns can be seen
+  await evaluate(`document.getElementById('filters').classList.contains('open') || document.getElementById('filterToggle').click()`);
   check(await shown('#filterLeader') && await shown('#filterBU'), 'Excel upload: Leader and BU filter dropdowns are shown');
   // Boxes inside a closed picker are never visible, so open it to look
   const pickerLists = (keys) => evaluate(`(() => { const p = document.getElementById('colPick'); p.open = true;
