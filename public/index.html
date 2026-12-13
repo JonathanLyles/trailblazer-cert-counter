@@ -417,7 +417,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
     <div class="title-row">
       <h1><svg viewBox="0 0 30 32" aria-hidden="true"><path d="M15 0 L30 8 L30 24 L15 32 L0 24 L0 8Z" fill="#FFC93C"/><path d="M15 8 L17.5 13.5 L23 14 L19 18 L20 24 L15 21 L10 24 L11 18 L7 14 L12.5 13.5Z" fill="#0B1F44"/></svg>Trailblazer Cert Counter</h1>
       <nav class="topnav" aria-label="Sections">
-        <a href="#fresh" id="navFresh" hidden>Fresh badges</a>
+        <a href="#fresh" id="navFresh" hidden>Fresh certs</a>
         <a href="#results">Everyone</a>
         <a href="#oneTitle">Look up</a>
       </nav>
@@ -442,12 +442,12 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
     </div>
     <div class="hero-copy">
       <div class="hero-pill" id="heroPill">Count the certifications on public Trailblazer profiles</div>
-      <h2 class="hero-title" id="heroTitle">Every badge. One mountain.</h2>
+      <h2 class="hero-title" id="heroTitle">Every cert. One mountain.</h2>
       <p class="hero-text" id="heroText">Upload a roster of Trailhead handles, or look up one person. Every certification they hold stacks up here, coloured by cert family.</p>
       <ul class="fam-legend" id="famLegend" aria-label="Cert families"></ul>
     </div>
     <div class="hero-art">
-      <div class="tree placeholder" id="tree" role="img" aria-label="Your team's badge mountain appears here once a list is checked"></div>
+      <div class="tree placeholder" id="tree" role="img" aria-label="Your team's cert mountain appears here once a list is checked"></div>
     </div>
   </section>
 
@@ -461,11 +461,11 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
   <!-- Every cert earned in the last 30 days, with special moments called out -->
   <section class="fresh" id="fresh" aria-labelledby="freshTitle" hidden>
     <div class="section-head">
-      <h2 id="freshTitle">Fresh badges</h2>
+      <h2 id="freshTitle">Fresh certs</h2>
       <span class="sub" id="freshSub"></span>
     </div>
     <ul class="fresh-grid" id="freshGrid" aria-label="Certifications earned in the last 30 days"></ul>
-    <p class="fresh-empty" id="freshEmpty" hidden>No new badges in the last 30 days. The next one gets the confetti.</p>
+    <p class="fresh-empty" id="freshEmpty" hidden>No new certs in the last 30 days. The next one gets the confetti.</p>
     <div class="fresh-more" id="freshMoreBox" hidden><button type="button" class="chunky" id="freshMore" aria-expanded="false"></button></div>
   </section>
 
@@ -511,7 +511,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
 
   <section class="results" id="results" aria-labelledby="rTitle">
     <div class="results-head">
-      <h2 id="rTitle">Everyone's badges</h2>
+      <h2 id="rTitle">Everyone's certs</h2>
       <div class="row">
         <button id="stopBtn" hidden>Stop</button>
         <button type="button" class="filter-btn" id="filterToggle" aria-expanded="false" aria-controls="filters" disabled>
@@ -645,7 +645,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
   let recentPage = 1;
   let teamLabel = "";   // the file name or handle the current results came from, for the hero
   let filterOpen = false;  // the Filter button's panel
-  let freshAll = false;    // the Fresh badges wall shows everyone, not just the newest few
+  let freshAll = false;    // the Fresh certs wall shows everyone, not just the newest few
 
   // people: [{ handle, name?, leader?, bu?, email? }]. Only the handle is looked up; the rest stays with the row
   async function run(people, label) {
@@ -1003,7 +1003,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
     return tr;
   }
 
-  // ---------- Badge parade: the hero mountain, the stat cards and the Fresh badges wall ----------
+  // ---------- Badge parade: the hero mountain, the stat cards and the Fresh certs wall ----------
   const FAMILY_COLOR = Object.fromEntries(FAMILIES.map((f) => [f.key, "var(--fam-" + f.key + ")"]));
   const FRESH_SHOWN = 8;  // cards on the wall before "Show all"
   const plural = (n, one, many) => n.toLocaleString("en-US") + " " + (n === 1 ? one : many);
@@ -1027,7 +1027,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
     const has = s.found > 0 && !running;
     $("heroPill").textContent = running ? "Checking " + plural(rows.length, "profile", "profiles") + "…"
       : has ? teamLabel + " · " + plural(s.people, "Trailblazer", "Trailblazers") : "Count the certifications on public Trailblazer profiles";
-    $("heroTitle").textContent = has ? plural(s.certs, "badge.", "badges.") + " One mountain." : running ? "Counting badges…" : "Every badge. One mountain.";
+    $("heroTitle").textContent = has ? plural(s.certs, "cert.", "certs.") + " One mountain." : running ? "Counting certs…" : "Every cert. One mountain.";
     const t = hexTree(s);
     $("heroText").textContent = !has ? "Upload a roster of Trailhead handles, or look up one person. Every certification they hold stacks up here, coloured by cert family."
       : !s.certs ? "No certifications on these profiles yet. Their first one will start the mountain."
@@ -1078,8 +1078,8 @@ footer { color: var(--muted); font-size: 13px; max-width: 72ch; line-height: 1.6
     const chip = document.createElement("div"); chip.className = "tree-chip";
     chip.textContent = placeholder ? "Your team's mountain grows here" : t.exact ? "1 hex = 1 cert" : "1 hex ≈ " + Math.round(t.perHex) + " certs · always " + hexes.length + " hexes";
     el.appendChild(chip);
-    el.setAttribute("aria-label", placeholder ? "Your team's badge mountain appears here once a list is checked"
-      : "A mountain of " + plural(hexes.length, "hexagon badge", "hexagon badges") + " coloured by cert family: " +
+    el.setAttribute("aria-label", placeholder ? "Your team's cert mountain appears here once a list is checked"
+      : "A mountain of " + plural(hexes.length, "hexagon", "hexagons") + " coloured by cert family: " +
         FAMILIES.filter((f) => s.families[f.key]).map((f) => f.label + " " + s.families[f.key]).join(", "));
   }
 

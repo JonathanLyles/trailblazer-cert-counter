@@ -507,7 +507,7 @@ export function removeFromSavedList(record, handle) {
   return people.length ? { ...record, people } : null;
 }
 
-// ---------- Badge parade: cert families, the hex mountain and the Fresh badges wall ----------
+// ---------- Badge parade: cert families, the hex mountain and the Fresh certs wall ----------
 
 // Every cert belongs to one family, which gives it its colour. The first rule that matches wins,
 // so "B2C Commerce Architect" is an Architect and "Data Cloud Consultant" a Consultant.
@@ -622,7 +622,7 @@ function ordinal(n) {
   return n + s;
 }
 
-// The Fresh badges wall: every cert earned in the last 30 days, newest first, each with its
+// The Fresh certs wall: every cert earned in the last 30 days, newest first, each with its
 // special moments. "First cert ever" and "Nth cert" need every one of the person's certs to have
 // an earned date (otherwise the order is unknown); "First on the team" means nobody on the list
 // earned that cert before this person (the same day counts as a tie: both are first).
